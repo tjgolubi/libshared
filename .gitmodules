@@ -1,4 +1,4 @@
-[submodule "ext/fmt"]
-	path = ext/fmt
-	url = https://github.com/tjgolubi/fmt.git
-	branch = ref/ColorHeaders
+[submodule "ext/color"]
+	path = ext/color
+	url = https://github.com/tjgolubi/color.git
+	branch = dev

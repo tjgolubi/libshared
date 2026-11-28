@@ -270,7 +270,7 @@ std::string Table::render ()
 
     for (unsigned int col = 0; col < _columns.size (); ++col)
     {
-      auto cell_color = overlay(row_color, _color[row][col]);
+      auto cell_color = underlay(_color[row][col], row_color);
       cells.emplace_back ();
       renderCell (cells[col], _data[row][col], widths[col], _align[col], _wrap[col], cell_color);
 
@@ -300,7 +300,7 @@ std::string Table::render ()
           out += cells[col][i];
         else
         {
-          auto cell_color = overlay(row_color, _color[row][col]);
+          auto cell_color = underlay(_color[row][col], row_color);
           tjg::color::format_to(append, cell_color, "{:{}}", "", widths[col]);
         }
       }

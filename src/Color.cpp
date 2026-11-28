@@ -37,8 +37,8 @@ tjg::color::color_t indexed_color(int index) noexcept {
   if (index < 16)
     return tjg::enum_cast<tjg::color::term_color>(index);
   if (index < 232)
-    return tjg::color::cube_color{index - 16};
-  return tjg::color::gray_color{index - 232};
+    return tjg::color::cube{index - 16};
+  return tjg::color::gray{index - 232};
 } // indexed_color
 
 std::string to_string(tjg::color::color_t clr) {
@@ -53,21 +53,21 @@ std::string to_string(tjg::color::color_t clr) {
     auto val = std::to_underlying(std::get<tjg::color::term_color>(clr));
     auto result = std::string{};
     result.reserve(16);
-    constexpr auto bright_black_value =
-                              std::to_underlying(tjg::color::term_color::bright_black);
-    if (val >= bright_black_value) {
+    constexpr auto bright_offset =
+        std::to_underlying(tjg::color::term_color::gray);
+    if (val >= bright_offset) {
       result = "bright ";
-      val -= bright_black_value;
+      val -= bright_offset;
     }
     result += color_names[val + 1];
     return result;
   }
 
   auto val = unsigned{0};
-  if (std::holds_alternative<tjg::color::cube_color>(clr))
-    val = std::get<tjg::color::cube_color>(clr).index() +  16;
-  else if (std::holds_alternative<tjg::color::gray_color>(clr))
-    val = std::get<tjg::color::gray_color>(clr).index() + 232;
+  if (std::holds_alternative<tjg::color::cube>(clr))
+    val = std::get<tjg::color::cube>(clr).index() +  16;
+  else if (std::holds_alternative<tjg::color::gray>(clr))
+    val = std::get<tjg::color::gray>(clr).index() + 232;
   return std::format("color{}", val);
 } // to_string
 
@@ -132,7 +132,7 @@ auto Parse(const std::string& spec) -> tjg::color::text_style {
       index = strtol(word.substr(4).c_str(), nullptr, 10);
       if (index < 0 || index > 23)
         throw std::format("The color '{}' is not recognized.", word);
-      *valptr = tjg::color::gray_color{index};
+      *valptr = tjg::color::gray{index};
     }
 
     // rgbRGB, where 0 <= R,G,B <= 5.
@@ -148,7 +148,7 @@ auto Parse(const std::string& spec) -> tjg::color::text_style {
           || g < 0 || g > 5
           || b < 0 || b > 5)
         throw std::format("The color '{}' is not recognized.", word);
-      *valptr = tjg::color::cube_color{r, g, b};
+      *valptr = tjg::color::cube{r, g, b};
     }
 
     // colorN, where 0 <= N <= 255.

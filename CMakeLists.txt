@@ -1,4 +1,4 @@
-cmake_minimum_required (VERSION 3.10)
+cmake_minimum_required (VERSION 3.31)
 set (CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 set (HAVE_CMAKE true)
 # https://cmake.org/cmake/help/latest/prop_tgt/CXX_STANDARD.html
@@ -14,10 +14,10 @@ endif ()
 
 include (CXXSniffer)
 
-if (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ext/fmt/CMakeLists.txt")
-  message (FATAL_ERROR "Initialize FmtColor with: git submodule update --init --recursive")
+if (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ext/color/CMakeLists.txt")
+  message (FATAL_ERROR "Initialize the color submodule with: git submodule update --init --recursive")
 endif ()
-add_subdirectory (ext/fmt)
+add_subdirectory (ext/color)
 
 include (CheckFunctionExists)
 
