@@ -31,7 +31,7 @@
 // Use a default palette, which is overwritten in ::initialize.
 Palette::Palette ()
 {
-  using term = fmt::term_color;
+  using term = tjg::color::term_color;
   _colors = {
     Color{term::white, term::red},
     Color{term::white, term::blue},

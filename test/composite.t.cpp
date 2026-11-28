@@ -46,7 +46,7 @@ int main (int, char**)
         "overlapping layers emit their visible styles and leave padding unstyled");
 
   Composite unstyled;
-  unstyled.add ("abcd", 0, Color{fmt::term_color::red});
+  unstyled.add ("abcd", 0, Color{tjg::color::term_color::red});
   unstyled.add ("X", 1, Color{});
   t.is (unstyled.str (), "\x1b[31ma\x1b[0mX\x1b[31mcd\x1b[0m",
         "unstyled overlay resets and then restores the lower layer style");

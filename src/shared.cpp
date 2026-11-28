@@ -1050,7 +1050,7 @@ std::string cppCompliance ()
   else if (level >  201700) return "C++17";
 
   // Unknown, just show the value.
-  else if (level >   99999) return format (__cplusplus);
+  else if (level >   99999) return ::format (__cplusplus);
 #endif
 
   // No C++.

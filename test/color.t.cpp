@@ -25,7 +25,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <Color.h>
-#include <fmt/strip_ansi.h>
+#include <tjg/strip_ansi.hpp>
 #include <cstdio>
 #include <test.h>
 
@@ -36,14 +36,14 @@ int main (int, char**)
 
   // Names matched to values.
   t.ok (Style::Parse("")        == Color{}, "''        == empty style");
-  t.ok (Style::Parse("black")   == Color{fmt::term_color::black}, "'black'   == fmt::term_color::black");
-  t.ok (Style::Parse("red")     == Color{fmt::term_color::red}, "'red'     == fmt::term_color::red");
-  t.ok (Style::Parse("green")   == Color{fmt::term_color::green}, "'green'   == fmt::term_color::green");
-  t.ok (Style::Parse("yellow")  == Color{fmt::term_color::yellow}, "'yellow'  == fmt::term_color::yellow");
-  t.ok (Style::Parse("blue")    == Color{fmt::term_color::blue}, "'blue'    == fmt::term_color::blue");
-  t.ok (Style::Parse("magenta") == Color{fmt::term_color::magenta}, "'magenta' == fmt::term_color::magenta");
-  t.ok (Style::Parse("cyan")    == Color{fmt::term_color::cyan}, "'cyan'    == fmt::term_color::cyan");
-  t.ok (Style::Parse("white")   == Color{fmt::term_color::white}, "'white'   == fmt::term_color::white");
+  t.ok (Style::Parse("black")   == Color{tjg::color::term_color::black}, "'black'   == tjg::color::term_color::black");
+  t.ok (Style::Parse("red")     == Color{tjg::color::term_color::red}, "'red'     == tjg::color::term_color::red");
+  t.ok (Style::Parse("green")   == Color{tjg::color::term_color::green}, "'green'   == tjg::color::term_color::green");
+  t.ok (Style::Parse("yellow")  == Color{tjg::color::term_color::yellow}, "'yellow'  == tjg::color::term_color::yellow");
+  t.ok (Style::Parse("blue")    == Color{tjg::color::term_color::blue}, "'blue'    == tjg::color::term_color::blue");
+  t.ok (Style::Parse("magenta") == Color{tjg::color::term_color::magenta}, "'magenta' == tjg::color::term_color::magenta");
+  t.ok (Style::Parse("cyan")    == Color{tjg::color::term_color::cyan}, "'cyan'    == tjg::color::term_color::cyan");
+  t.ok (Style::Parse("white")   == Color{tjg::color::term_color::white}, "'white'   == tjg::color::term_color::white");
 
   // Canonical names for terminal palette entries.
   Color c = Style::Parse("red on color0");
@@ -195,17 +195,17 @@ int main (int, char**)
   t.is (Style::colorize ("foo", "0x010101 on grey0"), std::string ("\033[38;2;1;1;1;48;5;232mfoo\033[0m"), "0x010101 on grey0 preserves channel representations");
   t.is (Style::colorize ("foo", "0x101010 on grey23"), std::string ("\033[38;2;16;16;16;48;5;255mfoo\033[0m"), "0x101010 on grey23 preserves channel representations");
 
-  // std::string fmt::strip_ansi (const std::string&);
-  t.is (fmt::strip_ansi (""),                  "",    "fmt::strip_ansi '' -> ''");
-  t.is (fmt::strip_ansi ("foo"),               "foo", "fmt::strip_ansi 'foo' -> 'foo'");
-  t.is (fmt::strip_ansi ("f\033[1mo\033[0mo"), "foo", "fmt::strip_ansi 'f<b>o</b>o' -> 'foo'");
+  // std::string tjg::strip_ansi (const std::string&);
+  t.is (tjg::strip_ansi (""),                  "",    "tjg::strip_ansi '' -> ''");
+  t.is (tjg::strip_ansi ("foo"),               "foo", "tjg::strip_ansi 'foo' -> 'foo'");
+  t.is (tjg::strip_ansi ("f\033[1mo\033[0mo"), "foo", "tjg::strip_ansi 'f<b>o</b>o' -> 'foo'");
 
   // Native SGR generation.
-  t.is (fmt::to_sgr(Style::Parse("rgb012 on bright yellow")), "\033[38;5;24;103m", "fmt::to_sgr combines indexed foreground and bright terminal background");
-  t.is (fmt::to_sgr(Style::Parse("0x0F1E2D")), "[38;2;15;30;45m", "fmt::to_sgr '0x0F1E2D' --> ^[[38;2;15;30;45m");
+  t.is (tjg::color::to_sgr(Style::Parse("rgb012 on bright yellow")), "\033[38;5;24;103m", "tjg::color::to_sgr combines indexed foreground and bright terminal background");
+  t.is (tjg::color::to_sgr(Style::Parse("0x0F1E2D")), "[38;2;15;30;45m", "tjg::color::to_sgr '0x0F1E2D' --> ^[[38;2;15;30;45m");
 
   // Native terminal reset.
-  t.is (std::string (fmt::sgr_reset().data(), fmt::sgr_reset().size()), "[0m", "fmt::sgr_reset --> ^[[0m");
+  t.is (std::string (tjg::color::sgr_reset().data(), tjg::color::sgr_reset().size()), "[0m", "tjg::color::sgr_reset --> ^[[0m");
 
   // Specification round trips preserve independent brightness and color kinds.
   for (const auto* spec : {"bright red on cyan", "red on bright cyan",
@@ -214,7 +214,7 @@ int main (int, char**)
     const auto style = Style::Parse(spec);
     const auto canonical = Style::Spec(style);
     t.ok (Style::Parse(canonical) == style, "style specification round trip");
-    t.ok (fmt::strip_ansi(fmt::wrap_sgr(style, "sample")) == "sample",
+    t.ok (tjg::strip_ansi(tjg::color::wrap_sgr(style, "sample")) == "sample",
           "styled text retains its visible content");
   }
 
@@ -228,11 +228,11 @@ int main (int, char**)
   const auto unchanged = style;
   style.overlay(Color{});
   t.ok (style == unchanged, "empty overlay leaves style unchanged");
-  t.is (fmt::to_sgr(Color{}), "", "empty style emits no opening SGR");
+  t.is (tjg::color::to_sgr(Color{}), "", "empty style emits no opening SGR");
 
   // Emphasis keywords, aliases, and canonical specification order.
-  using Term = fmt::term_color;
-  using Emphasis = fmt::emphasis;
+  using Term = tjg::color::term_color;
+  using Emphasis = tjg::color::emphasis;
   const auto all_emphasis = Emphasis::strike | Emphasis::underline | Emphasis::faint |
                             Emphasis::bold   | Emphasis::italic    | Emphasis::reverse;
   const struct
@@ -241,26 +241,26 @@ int main (int, char**)
     Color expected;
     const char* canonical;
   } emphasis_cases[] = {
-    {"strike", fmt::strike(), "strike"},
+    {"strike", tjg::color::strike(), "strike"},
     {"STRIKE UNDERLINE",
-     fmt::strike().underline(), "strike underline"},
-    {"strike strike", fmt::strike(), "strike"},
+     tjg::color::strike().underline(), "strike underline"},
+    {"strike strike", tjg::color::strike(), "strike"},
     {"red on strike color173",
-     Color{Term::red, fmt::cube_color{157}, Emphasis::strike},
+     Color{Term::red, tjg::color::cube_color{157}, Emphasis::strike},
      "strike red on color173"},
-    {"italic",  fmt::italic(),  "italic"},
-    {"faint",   fmt::faint(),   "faint"},
-    {"dim",     fmt::faint(),   "faint"},
-    {"reverse", fmt::reverse(), "inverse"},
-    {"inverse", fmt::reverse(), "inverse"},
+    {"italic",  tjg::color::italic(),  "italic"},
+    {"faint",   tjg::color::faint(),   "faint"},
+    {"dim",     tjg::color::faint(),   "faint"},
+    {"reverse", tjg::color::reverse(), "inverse"},
+    {"inverse", tjg::color::reverse(), "inverse"},
     {"ITALIC DIM REVERSE",
-     fmt::italic().faint().reverse(),
+     tjg::color::italic().faint().reverse(),
      "faint italic inverse"},
     {"reverse underline italic bold strike dim bright red on bright blue",
      Color{Term::bright_red, Term::bright_blue, all_emphasis},
      "strike underline faint bold italic inverse bright red on bright blue"},
     {"red on italic faint reverse color173",
-     fmt::italic().faint().reverse().fg(Term::red).bg(fmt::cube_color{157}),
+     tjg::color::italic().faint().reverse().fg(Term::red).bg(tjg::color::cube_color{157}),
      "faint italic inverse red on color173"},
     {"italic italic dim faint reverse inverse",
      Color{Emphasis::italic | Emphasis::faint | Emphasis::reverse},

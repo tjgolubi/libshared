@@ -26,7 +26,7 @@
 
 #include <Table.h>
 #include <Color.h>
-#include <fmt/strip_ansi.h>
+#include <tjg/strip_ansi.hpp>
 #include <format.h>
 #include <shared.h>
 #ifndef _WIN32
@@ -84,7 +84,7 @@ void Table::set (int row, int col, const std::string& value, const Color color)
 ////////////////////////////////////////////////////////////////////////////////
 void Table::set (int row, int col, int value, const Color color)
 {
-  std::string string_value = format (value);
+  std::string string_value = ::format (value);
   _data[row][col] = string_value;
 
   if (!color.empty())
@@ -205,10 +205,10 @@ std::string Table::render ()
   std::string extra       = std::string (_extra_padding, ' ');
   std::string intra       = std::string (_intra_padding, ' ');
 
-  std::string extra_odd   = fmt::wrap_sgr(_extra_odd,  extra);
-  std::string extra_even  = fmt::wrap_sgr(_extra_even, extra);
-  std::string intra_odd   = fmt::wrap_sgr(_intra_odd,  intra);
-  std::string intra_even  = fmt::wrap_sgr(_intra_even, intra);
+  std::string extra_odd   = tjg::color::wrap_sgr(_extra_odd,  extra);
+  std::string extra_even  = tjg::color::wrap_sgr(_extra_even, extra);
+  std::string intra_odd   = tjg::color::wrap_sgr(_intra_odd,  intra);
+  std::string intra_even  = tjg::color::wrap_sgr(_intra_even, intra);
 
   for (unsigned int i = 0; i < max_lines; ++i)
   {
@@ -222,7 +222,7 @@ std::string Table::render ()
       const auto& lines = headers[c];
       const auto padding = max_lines - lines.size ();
       if (i < padding)
-        fmt::format_to(append, _header, "{:{}}", "", widths[c]);
+        tjg::color::format_to(append, _header, "{:{}}", "", widths[c]);
       else
         out += lines[i - padding];
     }
@@ -247,7 +247,7 @@ std::string Table::render ()
       if (c)
         out += intra;
 
-      fmt::format_to(append, _header, "{:-<{}}", "", widths[c]);
+      tjg::color::format_to(append, _header, "{:-<{}}", "", widths[c]);
     }
 
     out += '\n';
@@ -291,7 +291,7 @@ std::string Table::render ()
         if (col)
         {
           if (!row_color.empty())
-            fmt::format_to(append, row_color, "{}", intra);
+            tjg::color::format_to(append, row_color, "{}", intra);
           else
             out += (oddness ? intra_odd : intra_even);
         }
@@ -301,7 +301,7 @@ std::string Table::render ()
         else
         {
           auto cell_color = overlay(row_color, _color[row][col]);
-          fmt::format_to(append, cell_color, "{:{}}", "", widths[col]);
+          tjg::color::format_to(append, cell_color, "{:{}}", "", widths[col]);
         }
       }
 
@@ -332,7 +332,7 @@ void Table::measureCell (
   unsigned int& minimum,
   unsigned int& maximum) const
 {
-  std::string stripped = fmt::strip_ansi (data);
+  std::string stripped = tjg::strip_ansi (data);
   maximum = longestLine (stripped);
   minimum = longestWord (stripped);
 }
@@ -353,16 +353,16 @@ void Table::renderCell (
 
     for (const auto& line : raw)
       if (alignLeft)
-        lines.push_back (fmt::wrap_sgr(color, leftJustify (line, width)));
+        lines.push_back (tjg::color::wrap_sgr(color, leftJustify (line, width)));
       else
-        lines.push_back (fmt::wrap_sgr(color, rightJustify (line, width)));
+        lines.push_back (tjg::color::wrap_sgr(color, rightJustify (line, width)));
   }
   else
   {
     if (alignLeft)
-      lines.push_back (fmt::wrap_sgr(color, leftJustify (value, width)));
+      lines.push_back (tjg::color::wrap_sgr(color, leftJustify (value, width)));
     else
-      lines.push_back (fmt::wrap_sgr(color, rightJustify (value, width)));
+      lines.push_back (tjg::color::wrap_sgr(color, rightJustify (value, width)));
   }
 }
 

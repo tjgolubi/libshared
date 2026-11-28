@@ -4,6 +4,10 @@
 
 #include <array>
 #include <cstdlib>
+#include <format>
+#include <tjg/utility.hpp>
+#include <utility>
+#include <variant>
 
 namespace {
 
@@ -19,38 +23,38 @@ int find_color_name(std::string_view input) {
   return -1;
 } // find_color_name
 
-[[nodiscard]] constexpr fmt::color_t to_bright(fmt::color_t clr) noexcept {
-  if (!fmt::holds_alternative<fmt::term_color>(clr))
+[[nodiscard]] constexpr tjg::color::color_t to_bright(tjg::color::color_t clr) noexcept {
+  if (!std::holds_alternative<tjg::color::term_color>(clr))
     return clr;
-  auto val = fmt::to_underlying(fmt::get<fmt::term_color>(clr)) | 0x08;
-  return fmt::enum_cast<fmt::term_color>(val);
+  auto val = std::to_underlying(std::get<tjg::color::term_color>(clr)) | 0x08;
+  return tjg::enum_cast<tjg::color::term_color>(val);
 }
 
 [[nodiscard]] constexpr
-fmt::color_t indexed_color(int index) noexcept {
+tjg::color::color_t indexed_color(int index) noexcept {
   if (index >= 256)
-    return fmt::no_color;
+    return tjg::color::no_color;
   if (index < 16)
-    return fmt::enum_cast<fmt::term_color>(index);
+    return tjg::enum_cast<tjg::color::term_color>(index);
   if (index < 232)
-    return fmt::cube_color{static_cast<unsigned>(index - 16)};
-  return fmt::gray_color{index - 232};
+    return tjg::color::cube_color{index - 16};
+  return tjg::color::gray_color{index - 232};
 } // indexed_color
 
-std::string to_string(fmt::color_t clr) {
-  if (clr == fmt::no_color) return "none";
+std::string to_string(tjg::color::color_t clr) {
+  if (std::holds_alternative<tjg::color::no_color_t>(clr)) return "none";
 
-  if (fmt::holds_alternative<fmt::rgb>(clr)) {
-    auto val = fmt::to_underlying(fmt::get<fmt::rgb>(clr));
-    return fmt::format("{:#08x}", val);
+  if (std::holds_alternative<tjg::color::rgb>(clr)) {
+    auto val = static_cast<tjg::color::rgb::value_type>(std::get<tjg::color::rgb>(clr));
+    return std::format("{:#08x}", val);
   }
 
-  if (fmt::holds_alternative<fmt::term_color>(clr)) {
-    auto val = to_underlying(fmt::get<fmt::term_color>(clr));
+  if (std::holds_alternative<tjg::color::term_color>(clr)) {
+    auto val = std::to_underlying(std::get<tjg::color::term_color>(clr));
     auto result = std::string{};
     result.reserve(16);
     constexpr auto bright_black_value =
-                              fmt::to_underlying(fmt::term_color::bright_black);
+                              std::to_underlying(tjg::color::term_color::bright_black);
     if (val >= bright_black_value) {
       result = "bright ";
       val -= bright_black_value;
@@ -60,11 +64,11 @@ std::string to_string(fmt::color_t clr) {
   }
 
   auto val = unsigned{0};
-  if (fmt::holds_alternative<fmt::cube_color>(clr))
-    val = to_underlying(fmt::get<fmt::cube_color>(clr)) +  16;
-  else if (fmt::holds_alternative<fmt::gray_color>(clr))
-    val = to_underlying(fmt::get<fmt::gray_color>(clr)) + 232;
-  return fmt::format("color{}", val);
+  if (std::holds_alternative<tjg::color::cube_color>(clr))
+    val = std::get<tjg::color::cube_color>(clr).index() +  16;
+  else if (std::holds_alternative<tjg::color::gray_color>(clr))
+    val = std::get<tjg::color::gray_color>(clr).index() + 232;
+  return std::format("color{}", val);
 } // to_string
 
 } // local
@@ -84,31 +88,31 @@ namespace Style {
 //   colorN   0 <= N <= 255    fg 38;5;N                    bg 48;5;N
 //   rgbRGB   0 <= R,G,B <= 5  fg 38;5;16 + R*36 + G*6 + B  bg 48;5;16 + R*36 + G*6 + B
 //   0xRRGGBB 0 <= R,G,B <= FF fg 38;2;R;G;B                bg 48;2;R;G;B
-auto Parse(const std::string& spec) -> fmt::text_style {
+auto Parse(const std::string& spec) -> tjg::color::text_style {
   // Split spec into words.
   auto words = split(spec, ' ');
 
   // Parse foreground and background independently.
-  fmt::color_t fg_value = fmt::no_color;
-  fmt::color_t bg_value = fmt::no_color;
+  tjg::color::color_t fg_value = tjg::color::no_color;
+  tjg::color::color_t bg_value = tjg::color::no_color;
 
-  auto emph = fmt::emphasis{};
+  auto emph = tjg::color::emphasis{};
 
-  fmt::color_t* valptr = &fg_value;
+  tjg::color::color_t* valptr = &fg_value;
   bool bright = false;
   int index   = -1;
   for (auto& word : words) {
     word = lowerCase(trim(word));
 
-         if (word == "bold")      emph |= fmt::emphasis::bold;
+         if (word == "bold")      emph |= tjg::color::emphasis::bold;
     else if (word == "bright")    bright = true;
-    else if (word == "underline") emph |= fmt::emphasis::underline;
+    else if (word == "underline") emph |= tjg::color::emphasis::underline;
     else if (word == "inverse" || word == "reverse")
-                                  emph |= fmt::emphasis::reverse;
-    else if (word == "strike")    emph |= fmt::emphasis::strike;
-    else if (word == "italic")    emph |= fmt::emphasis::italic;
+                                  emph |= tjg::color::emphasis::reverse;
+    else if (word == "strike")    emph |= tjg::color::emphasis::strike;
+    else if (word == "italic")    emph |= tjg::color::emphasis::italic;
     else if (word == "faint" || word == "dim")
-                                  emph |= fmt::emphasis::faint;
+                                  emph |= tjg::color::emphasis::faint;
     else if (word == "on") {
       if (bright) *valptr = to_bright(*valptr);
       valptr = &bg_value;
@@ -118,7 +122,7 @@ auto Parse(const std::string& spec) -> fmt::text_style {
     // X where X is one of black, red, blue ...
     else if ((index = find_color_name(word)) != -1) {
       if (index > 0)
-        *valptr = fmt::enum_cast<fmt::term_color>(index - 1);
+        *valptr = tjg::enum_cast<tjg::color::term_color>(index - 1);
     }
 
     // greyN/grayN, where 0 <= N <= 23.
@@ -127,15 +131,15 @@ auto Parse(const std::string& spec) -> fmt::text_style {
     {
       index = strtol(word.substr(4).c_str(), nullptr, 10);
       if (index < 0 || index > 23)
-        throw fmt::format("The color '{}' is not recognized.", word);
-      *valptr = fmt::gray_color{index};
+        throw std::format("The color '{}' is not recognized.", word);
+      *valptr = tjg::color::gray_color{index};
     }
 
     // rgbRGB, where 0 <= R,G,B <= 5.
     else if (!word.compare(0, 3, "rgb", 3)) {
       index = strtol(word.substr(3).c_str(), nullptr, 10);
       if (word.length() != 6 || index < 0 || index > 555)
-        throw fmt::format("The color '{}' is not recognized.", word);
+        throw std::format("The color '{}' is not recognized.", word);
 
       int r = strtol(word.substr(3, 1).c_str(), nullptr, 10);
       int g = strtol(word.substr(4, 1).c_str(), nullptr, 10);
@@ -143,15 +147,15 @@ auto Parse(const std::string& spec) -> fmt::text_style {
       if (   r < 0 || r > 5
           || g < 0 || g > 5
           || b < 0 || b > 5)
-        throw fmt::format("The color '{}' is not recognized.", word);
-      *valptr = fmt::cube_color{r, g, b};
+        throw std::format("The color '{}' is not recognized.", word);
+      *valptr = tjg::color::cube_color{r, g, b};
     }
 
     // colorN, where 0 <= N <= 255.
     else if (!word.compare(0, 5, "color", 5)) {
       index = strtol(word.substr(5).c_str(), nullptr, 10);
       if (index < 0 || index > 255)
-        throw fmt::format("The color '{}' is not recognized.", word);
+        throw std::format("The color '{}' is not recognized.", word);
       *valptr = indexed_color(index);
     }
 
@@ -159,20 +163,20 @@ auto Parse(const std::string& spec) -> fmt::text_style {
     else if (!word.compare(0, 2, "0x", 2)) {
       auto color = strtoul(word.c_str (), nullptr, 16);
       if (color > 0x00FFFFFF)
-        throw fmt::format("The color '{}' is not recognized.", word);
-      *valptr = fmt::rgb{static_cast<fmt::rgb::value_type>(color)};
+        throw std::format("The color '{}' is not recognized.", word);
+      *valptr = tjg::color::rgb{static_cast<tjg::color::rgb::value_type>(color)};
     }
     else if (!word.empty())
-      throw fmt::format("The color '{}' is not recognized.", word);
+      throw std::format("The color '{}' is not recognized.", word);
   }
 
   if (bright) *valptr = to_bright(*valptr);
 
-  return fmt::text_style{fg_value, bg_value, emph};
+  return tjg::color::text_style{fg_value, bg_value, emph};
 
 } // Parse
 
-auto Spec(const fmt::text_style& ts) -> std::string {
+auto Spec(const tjg::color::text_style& ts) -> std::string {
   if (ts.empty()) return "";
 
   auto desc = std::string{};

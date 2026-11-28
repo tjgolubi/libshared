@@ -33,11 +33,11 @@ int main (int, char**)
   UnitTest t (79);
 
   // std::string format (char);
-  t.is (format ('A'), "A", "format ('A') -> A");
+  t.is (::format ('A'), "A", "format ('A') -> A");
 
   // std::string format (int);
-  t.is (format (0),  "0",  "format (0) -> 0");
-  t.is (format (-1), "-1", "format (-1) -> -1");
+  t.is (::format (0),  "0",  "format (0) -> 0");
+  t.is (::format (-1), "-1", "format (-1) -> -1");
 
   // std::string formatHex (int);
   t.is (formatHex (0),   "0",  "formatHex (0) -> 0");
@@ -45,31 +45,31 @@ int main (int, char**)
   t.is (formatHex (123), "7b", "formatHex (123) -> 7b");
 
   // std::string format (float, int, int);
-  t.is (format (0.12345678, 8, 4),      "  0.1235",     "format (0.12345678,    8,   4) -> __0.1235");
+  t.is (::format (0.12345678, 8, 4),      "  0.1235",     "format (0.12345678,    8,   4) -> __0.1235");
 
-  t.is (format (1.23456789, 8, 1),      "       1",     "format (1.23456789,    8,   1) -> _______1");
-  t.is (format (1.23456789, 8, 2),      "     1.2",     "format (1.23456789,    8,   2) -> _____1.2");
-  t.is (format (1.23456789, 8, 3),      "    1.23",     "format (1.23456789,    8,   3) -> ____1.23");
-  t.is (format (1.23456789, 8, 4),      "   1.235",     "format (1.23456789,    8,   4) -> ___1.235");
-  t.is (format (1.23456789, 8, 5),      "  1.2346",     "format (1.23456789,    8,   5) -> __1.2346");
-  t.is (format (1.23456789, 8, 6),      " 1.23457",     "format (1.23456789,    8,   6) ->  1.23457");
-  t.is (format (1.23456789, 8, 7),      "1.234568",     "format (1.23456789,    8,   7) -> 1.234568");
-  t.is (format (1.23456789, 8, 8),      "1.2345679",    "format (1.23456789,    8,   8) -> 1.2345679");
-  t.is (format (2444238.56789, 12, 11), "2444238.5679", "format (2444238.56789, 12, 11) -> 2444238.5679");
+  t.is (::format (1.23456789, 8, 1),      "       1",     "format (1.23456789,    8,   1) -> _______1");
+  t.is (::format (1.23456789, 8, 2),      "     1.2",     "format (1.23456789,    8,   2) -> _____1.2");
+  t.is (::format (1.23456789, 8, 3),      "    1.23",     "format (1.23456789,    8,   3) -> ____1.23");
+  t.is (::format (1.23456789, 8, 4),      "   1.235",     "format (1.23456789,    8,   4) -> ___1.235");
+  t.is (::format (1.23456789, 8, 5),      "  1.2346",     "format (1.23456789,    8,   5) -> __1.2346");
+  t.is (::format (1.23456789, 8, 6),      " 1.23457",     "format (1.23456789,    8,   6) ->  1.23457");
+  t.is (::format (1.23456789, 8, 7),      "1.234568",     "format (1.23456789,    8,   7) -> 1.234568");
+  t.is (::format (1.23456789, 8, 8),      "1.2345679",    "format (1.23456789,    8,   8) -> 1.2345679");
+  t.is (::format (2444238.56789, 12, 11), "2444238.5679", "format (2444238.56789, 12, 11) -> 2444238.5679");
 
-  t.is (format ("pre {1} post",    "mid"),        "pre mid post",    "format 1a");
-  t.is (format ("pre {1}{1} post", "mid"),        "pre midmid post", "format 1b");
-  t.is (format ("pre {1} post",    0),            "pre 0 post",      "format 1c");
-  t.is (format ("pre {1}{1} post", 0),            "pre 00 post",     "format 1d");
+  t.is (::format ("pre {1} post",    "mid"),        "pre mid post",    "format 1a");
+  t.is (::format ("pre {1}{1} post", "mid"),        "pre midmid post", "format 1b");
+  t.is (::format ("pre {1} post",    0),            "pre 0 post",      "format 1c");
+  t.is (::format ("pre {1}{1} post", 0),            "pre 00 post",     "format 1d");
 
-  t.is (format ("pre {1}{2} post", "one", "two"), "pre onetwo post", "format 2a");
-  t.is (format ("pre {2}{1} post", "one", "two"), "pre twoone post", "format 2b");
-  t.is (format ("pre {1}{2} post", "one", 2),     "pre one2 post",   "format 2c");
-  t.is (format ("pre {1}{2} post", 1, "two"),     "pre 1two post",   "format 2d");
-  t.is (format ("pre {1}{2} post", 1, 2),         "pre 12 post",     "format 2e");
+  t.is (::format ("pre {1}{2} post", "one", "two"), "pre onetwo post", "format 2a");
+  t.is (::format ("pre {2}{1} post", "one", "two"), "pre twoone post", "format 2b");
+  t.is (::format ("pre {1}{2} post", "one", 2),     "pre one2 post",   "format 2c");
+  t.is (::format ("pre {1}{2} post", 1, "two"),     "pre 1two post",   "format 2d");
+  t.is (::format ("pre {1}{2} post", 1, 2),         "pre 12 post",     "format 2e");
 
-  t.is (format ("pre {1}{2}{3} post", "one", "two", "three"), "pre onetwothree post", "format 3a");
-  t.is (format ("pre {3}{1}{2} post", "one", "two", "three"), "pre threeonetwo post", "format 3b");
+  t.is (::format ("pre {1}{2}{3} post", "one", "two", "three"), "pre onetwothree post", "format 3a");
+  t.is (::format ("pre {3}{1}{2} post", "one", "two", "three"), "pre threeonetwo post", "format 3b");
 
   // std::string leftJustify (const std::string&, const int);
   t.is (leftJustify (123, 3), "123",   "leftJustify 123,3 -> '123'");

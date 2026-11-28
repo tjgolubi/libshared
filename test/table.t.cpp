@@ -37,7 +37,7 @@ int main (int, char**)
   try
   {
     // Create colors.
-    Color header_color = Color{fmt::term_color::yellow, fmt::no_color, fmt::emphasis{}};
+    Color header_color = Color{tjg::color::term_color::yellow, tjg::color::no_color, tjg::color::emphasis{}};
     Color odd_color    = Style::Parse("on gray1");
     Color even_color   = Style::Parse("on gray0");
 

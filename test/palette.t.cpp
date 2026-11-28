@@ -42,27 +42,27 @@ int main (int, char**)
   t.ok (p.next () == Color{},               "Palette suppresses color when disabled");
   p.enabled = true;
 
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 0"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 1"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 2"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 3"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 4"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 5"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 6"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 7"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 8"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 9"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 10"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 11"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 12"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 0"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 1"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 2"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 3"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 4"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 5"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 6"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 7"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 8"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 9"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 10"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 11"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 12"));
   t.diag ("Repeating...");
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 1"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 2"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 1"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 2"));
 
   t.diag ("Disabled...");
   p.enabled = false;
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 1"));
-  t.diag (fmt::wrap_sgr(p.next (), "palette entry 2"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 1"));
+  t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 2"));
   p.enabled = true;
 
   return 0;

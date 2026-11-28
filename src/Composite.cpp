@@ -26,6 +26,7 @@
 
 #include <Composite.h>
 #include <Color.h>
+#include <format>
 #include <format.h>
 #include <limits>
 #include <sstream>
@@ -241,7 +242,7 @@ std::string Composite::str () const
         column_count += 2;
         break;
       default:  // Should not happen.
-        throw fmt::format("Unexpected character width {} of code point 0x{}.", ch_width, formatHex (character));
+        throw std::format("Unexpected character width {} of code point 0x{}.", ch_width, formatHex (character));
       }
 
       // Remember byte offset of first UTF-8 byte of next character in the layer text.
@@ -251,7 +252,7 @@ std::string Composite::str () const
 
   // Now walk the column vector, emitting every character and every detected layer change.
   std::stringstream out;
-  constexpr auto reset = fmt::sgr_reset();
+  constexpr auto reset = tjg::color::sgr_reset();
   unsigned int prev_layer = 0;
   for (unsigned int column_i = 0; column_i < columns.size (); ++column_i)
   {
@@ -265,7 +266,7 @@ std::string Composite::str () const
         out.write(reset.data(), reset.size());
 
       if (curr_layer) // Set attributes (if any) of current layer.
-        out << fmt::to_sgr(std::get <2> (_layers[curr_layer - 1]));
+        out << tjg::color::to_sgr(std::get <2> (_layers[curr_layer - 1]));
 
       prev_layer = curr_layer;
     }

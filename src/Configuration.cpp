@@ -233,19 +233,19 @@ void Configuration::parse (
               }
             }
             if (!included.exists ())
-              throw format (
+              throw ::format (
                   "Could not find file in CWD, directory of config file or search paths '{1}'.",
                   included._data);
           }
           while (0);
 
           if (!included.readable ())
-            throw format ("Could not read include file '{1}'.", included._data);
+            throw ::format ("Could not read include file '{1}'.", included._data);
 
           load (included, nest + 1, search_paths);
         }
         else
-          throw format ("Malformed entry '{1}' in config file.", line);
+          throw ::format ("Malformed entry '{1}' in config file.", line);
       }
     }
   }
@@ -327,14 +327,14 @@ bool Configuration::getBoolean (const std::string& key, bool getFromContext) con
 ////////////////////////////////////////////////////////////////////////////////
 void Configuration::set (const std::string& key, const int value)
 {
-  (*this)[key] = format (value);
+  (*this)[key] = ::format (value);
   _dirty = true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 void Configuration::set (const std::string& key, const double value)
 {
-  (*this)[key] = format (value, 1, 8);
+  (*this)[key] = ::format (value, 1, 8);
   _dirty = true;
 }
 
