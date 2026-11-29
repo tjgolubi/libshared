@@ -88,7 +88,9 @@ namespace Style {
 //   colorN   0 <= N <= 255    fg 38;5;N                    bg 48;5;N
 //   rgbRGB   0 <= R,G,B <= 5  fg 38;5;16 + R*36 + G*6 + B  bg 48;5;16 + R*36 + G*6 + B
 //   0xRRGGBB 0 <= R,G,B <= FF fg 38;2;R;G;B                bg 48;2;R;G;B
-auto Parse(const std::string& spec) -> tjg::color::text_style {
+auto Parse(std::string_view sv) -> tjg::color::text_style {
+  auto spec = std::string{sv};
+
   // Split spec into words.
   auto words = split(spec, ' ');
 
