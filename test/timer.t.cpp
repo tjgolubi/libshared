@@ -25,7 +25,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <Timer.h>
-#include <format.h>
+#include <format>
 #include <test.h>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -49,17 +49,17 @@ int main (int, char**)
   t.ok (t0.total_us () >= t0.total_ms (), "Timer: more us than ms");
   t.ok (t0.total_ns () >= t0.total_us (), "Timer: more ns than us");
 
-  t.diag (::format ("Total {1} s",  t0.total_s ()));
-  t.diag (::format ("Total {1} ms", t0.total_ms ()));
-  t.diag (::format ("Total {1} μs", t0.total_us ()));
-  t.diag (::format ("Total {1} ns", t0.total_ns ()));
+  t.diag (std::format ("Total {:.6f} s",  t0.total_s ()));
+  t.diag (std::format ("Total {:.6f} ms", t0.total_ms ()));
+  t.diag (std::format ("Total {:.6f} μs", t0.total_us ()));
+  t.diag (std::format ("Total {:.6f} ns", t0.total_ns ()));
 
   Timer t2;
   t2.start ();
-  t.diag (::format ("Running total {1} s",  t2.total_s ()));
-  t.diag (::format ("Running total {1} ms", t2.total_ms ()));
-  t.diag (::format ("Running total {1} us", t2.total_us ()));
-  t.diag (::format ("Running total {1} ns", t2.total_ns ()));
+  t.diag (std::format ("Running total {:.6f} s",  t2.total_s ()));
+  t.diag (std::format ("Running total {:.6f} ms", t2.total_ms ()));
+  t.diag (std::format ("Running total {:.6f} us", t2.total_us ()));
+  t.diag (std::format ("Running total {:.6f} ns", t2.total_ns ()));
 
   t.print_results();
   return !t.success();

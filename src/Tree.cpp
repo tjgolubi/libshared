@@ -26,7 +26,7 @@
 
 #include <Tree.h>
 #include <algorithm>
-#include <format.h>
+#include <format>
 #include <shared.h>
 #include <sstream>
 
@@ -88,14 +88,14 @@ void Tree::attribute (const std::string& name, const std::string& value)
 // Accessor for attributes.
 void Tree::attribute (const std::string& name, const int value)
 {
-  _attributes[name] = ::format (value);
+  _attributes[name] = std::format ("{}", value);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 // Accessor for attributes.
 void Tree::attribute (const std::string& name, const double value)
 {
-  _attributes[name] = ::format (value, 1, 8);
+  _attributes[name] = std::format ("{:.8g}", value);
 }
 
 ////////////////////////////////////////////////////////////////////////////////

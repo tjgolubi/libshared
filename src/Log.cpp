@@ -26,7 +26,7 @@
 
 #include <Log.h>
 #include <cmake.h>
-#include <format.h>
+#include <format>
 #include <shared.h>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -95,7 +95,7 @@ void Log::write (const std::string& category, const std::string& line)
         std::string message = Datetime ().toISO ()
                             + ' ' + PACKAGE_VERSION
                             + ' ' + category
-                            + ' ' + ::format ("(Repeated {1} times)", _repetition)
+                            + ' ' + std::format ("(Repeated {} times)", _repetition)
                             + '\n';
 
         if (!_name.empty ())

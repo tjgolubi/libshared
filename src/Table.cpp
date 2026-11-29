@@ -27,6 +27,7 @@
 #include <Table.h>
 #include <Color.h>
 #include <tjg/strip_ansi.hpp>
+#include <format>
 #include <format.h>
 #include <shared.h>
 #ifndef _WIN32
@@ -84,7 +85,7 @@ void Table::set (int row, int col, const std::string& value, const Color color)
 ////////////////////////////////////////////////////////////////////////////////
 void Table::set (int row, int col, int value, const Color color)
 {
-  std::string string_value = ::format (value);
+  std::string string_value = std::format ("{}", value);
   _data[row][col] = string_value;
 
   if (!color.empty())
