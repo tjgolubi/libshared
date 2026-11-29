@@ -61,7 +61,8 @@ int main (int, char**)
   t.diag (::format ("Running total {1} us", t2.total_us ()));
   t.diag (::format ("Running total {1} ns", t2.total_ns ()));
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

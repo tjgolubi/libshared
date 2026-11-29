@@ -145,7 +145,8 @@ int main (int, char**)
   t.is (obfuscateText ("[33mfoo[0m"),         "[33mxxx[0m",         "obfuscateText '<red>foo</red>' --> '<red>xxx</red>'");
   t.is (obfuscateText ("one[33mtwo[0mthree"), "xxx[33mxxx[0mxxxxx", "obfuscateText 'one<red>two</red>three' --> 'xxx<red>xxx</red>xxxxx'");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

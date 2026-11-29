@@ -101,7 +101,8 @@ int main (int, char**)
   c4.load ("config/1.conf", 1, { "config/nest" });
   t.is (c4.get ("hello"), "world", "Configuration::load with search paths");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

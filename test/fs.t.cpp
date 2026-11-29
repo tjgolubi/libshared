@@ -361,7 +361,8 @@ int main (int, char**)
 
   std::filesystem::current_path (originalCwd);
   std::filesystem::remove_all (fixture);
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

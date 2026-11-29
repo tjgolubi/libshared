@@ -63,7 +63,8 @@ int main (int, char**)
   t.ok (m3.all () == std::vector <std::string> {"foo", "name"},
                                        "Msg::all --> {'foo', 'name'}");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

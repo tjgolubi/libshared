@@ -330,7 +330,8 @@ int main (int, char**)
   t.ok (type == Lexer::Type::word, "Lexer::token 'one+two' noOperator --> Lexer::Type::word");
   t.notok (l4.token (token, type), "Lexer::token 'one+two' noOperator --> EOS");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

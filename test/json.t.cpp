@@ -247,7 +247,8 @@ int main (int, char**)
            "[1,\"2\",true,null]",
            "<doc><array><int>1</int><string>2</string><bool>true</bool><null /></array></doc>");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

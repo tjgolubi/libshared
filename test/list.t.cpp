@@ -96,7 +96,8 @@ int main (int, char**)
   t.is (intersection[0], "a",          "intersect (a,b) <=> (a,b) --> (a,b)");
   t.is (intersection[1], "b",          "intersect (a,b) <=> (a,b) --> (a,b)");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

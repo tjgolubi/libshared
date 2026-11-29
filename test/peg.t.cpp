@@ -140,7 +140,8 @@ int main (int, char**)
   t.is (PEG::removeComment ("foo\\#bar#comment"), "foo\\#bar", "PEG::removeComment 'foo\\#bar#comment' --> 'foo\\#bar'");
   t.is (PEG::removeComment ("foo'#'bar#comment"), "foo'#'bar", "PEG::removeComment \"foo'#'bar#comment\" --> \"foo'#'bar\"");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

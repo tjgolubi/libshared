@@ -126,7 +126,8 @@ int main (int, char**)
   RX r15 ("D[0-9]");
   ut.ok (r15.match (text), text + " =~ /D[0-9]/");
 
-  return 0;
+  ut.print_results();
+  return !ut.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

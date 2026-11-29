@@ -65,7 +65,8 @@ int main (int, char**)
   t.diag (tjg::color::wrap_sgr(p.next (), "palette entry 2"));
   p.enabled = true;
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

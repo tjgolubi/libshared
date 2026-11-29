@@ -24,535 +24,167 @@
 //
 ////////////////////////////////////////////////////////////////////////////////
 
+#include <test.h>
+#include <format>
+#include <print>
+#include <string>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <format>
-#include <iomanip>
-#include <tjg/color.hpp>
-#include <iostream>
-#include <string>
-#include <test.h>
 #include <unistd.h>
 
+namespace {
+
 ///////////////////////////////////////////////////////////////////////////////
-UnitTest::UnitTest ()
-: _planned (0)
-, _counter (0)
-, _passed (0)
-, _failed (0)
-, _skipped (0)
-{
+std::string red(std::string_view input) {
+  if (!isatty(fileno(stdout))) return std::string{input};
+  return std::format("\x1b[31m{}\x1b[0m", input);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-UnitTest::UnitTest (int planned)
-: _planned (planned)
-, _counter (0)
-, _passed (0)
-, _failed (0)
-, _skipped (0)
-{
-  std::cout << "1.." << _planned << '\n';
+std::string green(std::string_view input) {
+  if (!isatty(fileno(stdout))) return std::string{input};
+  return std::format("\x1b[32m{}\x1b[0m", input);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-UnitTest::~UnitTest ()
-{
-  float percentPassed = 0.0;
-  if (_planned > 0)
-    percentPassed = (100.0 * _passed) / std::max (_planned, _passed + _failed + _skipped);
+std::string yellow(std::string_view input) {
+  if (!isatty(fileno(stdout))) return std::string{input};
+  return std::format("\x1b[33m{}\x1b[0m", input);
+}
 
-  if (_counter < _planned)
-  {
-    std::cout << "# Only "
-              << _counter
-              << " tests, out of a planned "
-              << _planned
-              << " were run.\n";
+} // local
+
+///////////////////////////////////////////////////////////////////////////////
+UnitTest::UnitTest(int planned) : _planned (planned)
+{ std::println("1..{}", _planned); }
+
+///////////////////////////////////////////////////////////////////////////////
+void UnitTest::print_results() {
+  auto percentPassed = 0.0;
+  if (_planned > 0) {
+    percentPassed = (100.0 * _passed)
+                  / std::max(_planned, _passed + _failed + _skipped);
+  }
+
+  if (_counter < _planned) {
+    std::println("# Only {} tests, of of a planned {} were run.",
+                 _counter, _planned);
     _skipped += _planned - _counter;
+  } else if (_counter > _planned) {
+    std::println("# {} tests were run, but only {} were planned.",
+                 _counter, _planned);
   }
 
-  else if (_counter > _planned)
-    std::cout << "# "
-              << _counter
-              << " tests were run, but only "
-              << _planned
-              << " were planned.\n";
-
-  std::cout << "# "
-            << _passed
-            << " passed, "
-            << _failed
-            << " failed, "
-            << _skipped
-            << " skipped. "
-            << std::setprecision (3) << percentPassed
-            << "% passed.\n";
-  exit (_failed > 0);
+  std::println("# {} passed, {} failed, {} skipped. {:.3}% passed.",
+               _passed, _failed, _skipped, percentPassed);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::plan (int planned)
-{
-  _planned = planned;
-  _counter = 0;
-  _passed = 0;
-  _failed = 0;
-  _skipped = 0;
-
-  std::cout << "1.." << _planned << '\n';
-}
-
-///////////////////////////////////////////////////////////////////////////////
-void UnitTest::planMore (int extra)
-{
+void UnitTest::planMore(int extra) {
   _planned += extra;
-  std::cout << "1.." << _planned << '\n';
+  std::println("1..{}", _planned);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::ok (bool expression, const std::string& name)
-{
+void UnitTest::ok(bool condition, std::string_view name, fail_fn on_fail) {
   ++_counter;
-
-  if (expression)
-  {
+  if (condition) {
     ++_passed;
-    std::cout << green ("ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
-  }
-  else
-  {
+    std::println("{} {} - {}", green("ok"), _counter, name);
+  } else {
     ++_failed;
-    std::cout << red ("not ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
+    std::print("{} {} - {}", red("not ok"), _counter, name);
+    if (on_fail) std::print("\n{}", on_fail());
+    std::println();
   }
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::notok (bool expression, const std::string& name)
+template<typename T>
+void UnitTest::compare(const T& actual, const T& expect, std::string_view name)
 {
-  ++_counter;
-
-  if (!expression)
-  {
-    ++_passed;
-    std::cout << green ("ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
-  }
-  else
-  {
-    ++_failed;
-    std::cout << red ("not ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
-  }
+  auto on_fail = [&]() -> std::string {
+    return std::format("# expected: '{}'\n"
+                       "#      got: '{}'", expect, actual);
+  }; // on_fail
+  ok((actual == expect), name, on_fail);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is (bool actual, bool expected, const std::string& name)
+void UnitTest::is(bool actual, bool expect, std::string_view name)
+{ compare(actual, expect, name); }
+
+///////////////////////////////////////////////////////////////////////////////
+void UnitTest::is(std::size_t actual, std::size_t expect, std::string_view name)
+{ compare(actual, expect, name); }
+
+///////////////////////////////////////////////////////////////////////////////
+void UnitTest::is(std::time_t actual, std::time_t expect, std::string_view name)
+{ compare(actual, expect, name); }
+
+///////////////////////////////////////////////////////////////////////////////
+void UnitTest::is(int actual, int expect, std::string_view name)
+{ compare(actual, expect, name); }
+
+///////////////////////////////////////////////////////////////////////////////
+void UnitTest::is(double actual, double expect, std::string_view name)
+{ compare(actual, expect, name); }
+
+///////////////////////////////////////////////////////////////////////////////
+void UnitTest::is(double actual, double expect, double tolerance,
+                  std::string_view name)
 {
-  ++_counter;
-  if (actual == expected)
-  {
-    ++_passed;
-    std::cout << green ("ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
-  }
-  else
-  {
-    ++_failed;
-    std::cout << red ("not ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << "\n# expected: "
-              << expected
-              << "\n#      got: "
-              << actual
-              << '\n';
-  }
+  auto on_fail = [&]() -> std::string {
+    return std::format("# expected: '{}'\n"
+                       "#      got: '{}'", expect, actual);
+  }; // on_fail
+  ok((std::fabs(actual - expect) <= tolerance), name, on_fail);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is (size_t actual, size_t expected, const std::string& name)
-{
-  ++_counter;
-  if (actual == expected)
-  {
-    ++_passed;
-    std::cout << green ("ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
-  }
-  else
-  {
-    ++_failed;
-    std::cout << red ("not ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << "\n# expected: "
-              << expected
-              << "\n#      got: "
-              << actual
-              << '\n';
-  }
+void UnitTest::is(unsigned char actual, unsigned char expect, std::string_view name)
+{ compare(actual, expect, name); }
+
+///////////////////////////////////////////////////////////////////////////////
+void UnitTest::is(std::string_view actual, std::string_view expect,
+                  std::string_view name)
+{ compare(actual, expect, name); }
+
+///////////////////////////////////////////////////////////////////////////////
+void UnitTest::is(const char* actual, const char* expect, std::string_view name)
+{ compare(std::string_view{actual}, std::string_view{expect}, name); }
+
+///////////////////////////////////////////////////////////////////////////////
+
+///////////////////////////////////////////////////////////////////////////////
+void UnitTest::diag(std::string_view text) {
+  constexpr auto whitespace = std::string_view{" \t\n\r\f"};
+  auto start = text.find_first_not_of(whitespace);
+  auto end   = text.find_last_not_of (whitespace);
+  if (start != std::string::npos && end != std::string::npos)
+    std::println("# {}", text.substr(start, end - start + 1));
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is (time_t actual, time_t expected, const std::string& name)
-{
-  ++_counter;
-  if (actual == expected)
-  {
-    ++_passed;
-    std::cout << green ("ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
-  }
-  else
-  {
-    ++_failed;
-    std::cout << red ("not ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << "\n# expected: "
-              << expected
-              << "\n#      got: "
-              << actual
-              << '\n';
-  }
-}
-
-///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is (int actual, int expected, const std::string& name)
-{
-  ++_counter;
-  if (actual == expected)
-  {
-    ++_passed;
-    std::cout << green ("ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
-  }
-  else
-  {
-    ++_failed;
-    std::cout << red ("not ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << "\n# expected: "
-              << expected
-              << "\n#      got: "
-              << actual
-              << '\n';
-  }
-}
-
-///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is (double actual, double expected, const std::string& name)
-{
-  ++_counter;
-  if (actual == expected)
-  {
-    ++_passed;
-    std::cout << green ("ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
-  }
-  else
-  {
-    ++_failed;
-    std::cout << red ("not ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << "\n# expected: "
-              << expected
-              << "\n#      got: "
-              << actual
-              << '\n';
-  }
-}
-
-///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is (double actual, double expected, double tolerance, const std::string& name)
-{
-  ++_counter;
-  if (fabs (actual - expected) <= tolerance)
-  {
-    ++_passed;
-    std::cout << green ("ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
-  }
-  else
-  {
-    ++_failed;
-    std::cout << red ("not ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << "\n# expected: "
-              << expected
-              << "\n#      got: "
-              << actual
-              << '\n';
-  }
-}
-
-///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is (unsigned char actual, unsigned char expected, const std::string& name)
-{
-  ++_counter;
-  if (actual == expected)
-  {
-    ++_passed;
-    std::cout << green ("ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
-  }
-  else
-  {
-    ++_failed;
-    std::cout << red ("not ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << "\n# expected: "
-              << expected
-              << "\n#      got: "
-              << actual
-              << '\n';
-  }
-}
-
-///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is (
-  const std::string& actual,
-  const std::string& expected,
-  const std::string& name)
-{
-  ++_counter;
-  if (actual == expected)
-  {
-    ++_passed;
-    std::cout << green ("ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
-  }
-  else
-  {
-    ++_failed;
-    std::cout << red ("not ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << "\n# expected: '"
-              << expected
-              << "'"
-              << "\n#      got: '"
-              << actual
-              << "'\n";
-  }
-}
-
-///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is (
-  const char* actual,
-  const char* expected,
-  const std::string& name)
-{
-  ++_counter;
-  if (! strcmp (actual, expected))
-  {
-    ++_passed;
-    std::cout << green ("ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
-  }
-  else
-  {
-    ++_failed;
-    std::cout << red ("not ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << "\n# expected: '"
-              << expected
-              << "'"
-              << "\n#      got: '"
-              << actual
-              << "'\n";
-  }
-}
-
-///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is (
-  const tjg::color::text_style& actual,
-  const tjg::color::text_style& expected,
-  std::string_view name)
-{
-  ++_counter;
-  if (actual == expected)
-  {
-    ++_passed;
-    std::cout << green ("ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << '\n';
-  }
-  else
-  {
-    ++_failed;
-    std::cout << red ("not ok")
-              << " "
-              << _counter
-              << " - "
-              << name
-              << "\n# expected: '"
-              << std::format("{:?}", expected)
-              << "'"
-              << "\n#      got: '"
-              << std::format("{:?}", actual)
-              << "'\n";
-  }
-}
-
-///////////////////////////////////////////////////////////////////////////////
-void UnitTest::diag (const std::string& text)
-{
-  auto start = text.find_first_not_of (" \t\n\r\f");
-  auto end   = text.find_last_not_of  (" \t\n\r\f");
-  if (start != std::string::npos &&
-      end   != std::string::npos)
-    std::cout << "# " << text.substr (start, end - start + 1) << '\n';
-}
-
-///////////////////////////////////////////////////////////////////////////////
-void UnitTest::pass (const std::string& text)
-{
+void UnitTest::pass(std::string_view text) {
   ++_counter;
   ++_passed;
-  std::cout << green ("ok")
-            << " "
-            << _counter
-            << " - "
-            << text
-            << '\n';
+  std::println("{} {} - {}", green("ok"), _counter, text);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::fail (const std::string& text)
-{
+void UnitTest::fail(std::string_view text) {
   ++_counter;
   ++_failed;
-  std::cout << red ("not ok")
-            << " "
-            << _counter
-            << " - "
-            << text
-            << '\n';
+  std::println("{} {} - {}", red("not ok"), _counter, text);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::skip (const std::string& text)
-{
+void UnitTest::skip(std::string_view text) {
   ++_counter;
   ++_skipped;
-  std::cout << yellow ("ok")
-            << " "
-            << _counter
-            << " - "
-            << text
-            << " # skip"
-            << '\n';
+  std::println("{} {} - {} # skip", yellow("ok"), _counter, text);
 }
-
-///////////////////////////////////////////////////////////////////////////////
-std::string UnitTest::red (const std::string& input)
-{
-  if (isatty (fileno (stdout)))
-    return std::string ("\033[31m" + input + "\033[0m");
-
-  return input;
-}
-
-///////////////////////////////////////////////////////////////////////////////
-std::string UnitTest::green (const std::string& input)
-{
-  if (isatty (fileno (stdout)))
-    return std::string ("\033[32m" + input + "\033[0m");
-
-  return input;
-}
-
-///////////////////////////////////////////////////////////////////////////////
-std::string UnitTest::yellow (const std::string& input)
-{
-  if (isatty (fileno (stdout)))
-    return std::string ("\033[33m" + input + "\033[0m");
-
-  return input;
-}
-
 ///////////////////////////////////////////////////////////////////////////////

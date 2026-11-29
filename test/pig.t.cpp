@@ -335,7 +335,8 @@ int main (int, char**)
   t.ok (p32.dump ().find (" 3/3") != std::string::npos, "dump: " + p32.dump ());
   t.ok (p32.eos (),           "eos --> true");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

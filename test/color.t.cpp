@@ -43,19 +43,31 @@ int main (int, char**) {
   using cube = clr::cube;
   using gray = clr::gray;
 
+  auto name = std::string_view{"No Name"};
+
+  auto test_style = [&](const clr::text_style& actual,
+                        const clr::text_style& expect)
+  {
+    auto on_fail = [&]() -> std::string {
+      return std::format("# expected: {:?}\n"
+                         "#      got: {:?}", expect, actual);
+    };
+    t.ok((actual == expect), name, on_fail);
+  }; // test_style
+
   auto test_parse = [&](std::string_view spec, const clr::text_style& expect) {
     auto actual = Style::Parse(spec);
-    auto desc   = std::format("Style::Parse('{}') -> '{:?}'", spec, expect);
-    t.is(actual, expect, desc);
-  };
+    test_style(actual, expect);
+  }; // test_parse
 
   auto test_spec = [&](const clr::text_style& style, std::string_view expect) {
     auto actual = Style::Spec(style);
-    auto desc   = std::format("Style::Spec({:?}) -> '{}'", style, expect);
+    auto desc   = std::format("{}: Style::Spec({:?}) -> '{}'", name, style, expect);
     t.is(actual, std::string{expect}, desc);
-  };
+  }; // test_spec
 
   // Names matched to values.
+  name = "Name/Value Match";
   test_parse(""       , clr::text_style{});
   test_parse("black"  , fg(term::black));
   test_parse("red"    , fg(term::red));
@@ -75,6 +87,7 @@ int main (int, char**) {
   test_parse("bright white"  , fg(term::bright_white));
 
   // Canonical names for terminal palette entries.
+  name = "Canonical";
   test_spec(fg(term::red).bg(term::black)       , "red on black");
   test_spec(fg(term::bright_red).bg(term::black), "bright red on black");
   test_spec(fg(term::red).bg(term::black).bold(), "bold red on black");
@@ -82,6 +95,7 @@ int main (int, char**) {
 
   // Simple blending.
   {
+    name = "Blending";
     auto color = fg(term::red);
     color.overlay(bg(term::white));
     test_spec(color, "red on white");
@@ -106,12 +120,14 @@ int main (int, char**) {
   }
 
   // Now the dumb show of every color and its code.
+  name = "Dumb Show";
   test_parse("red"               , fg(term::red));
   test_parse("bold red"          , fg(term::red).bold());
   test_parse("underline red"     , fg(term::red).underline());
   test_parse("underline bold red", fg(term::red).underline().bold());
 
   // 16-color foregrounds.
+  name = "16-color Foreground";
   test_parse("black"  , fg(term::black  ));
   test_parse("red"    , fg(term::red    ));
   test_parse("green"  , fg(term::green  ));
@@ -122,6 +138,7 @@ int main (int, char**) {
   test_parse("white"  , fg(term::white  ));
 
   // 16-color backgrounds.
+  name = "16-color Background";
   test_parse("on bright black", bg(term::bright_black));
 
   test_parse("on black"  , bg(term::black  ));
@@ -141,16 +158,19 @@ int main (int, char**) {
     if (idx < 232)
       return {cube{idx -  16}};
     return {gray{idx - 232}};
-  };
+  }; // to_color
 
   // 256-color, basic colors.
+  name = "256-Color Foreground";
   for (int i = 0; i < 256; ++i)
     test_parse(std::format("color{}", i), fg(to_color(i)));
 
+  name = "256-Color Background";
   for (int i = 0; i < 256; ++i)
     test_parse(std::format("on color{}", i), bg(to_color(i)));
 
   // RGB Color Cube.
+  name = "RGB Cube Foreground";
   for (int r = 0; r < 6; ++r) {
     for (int g = 0; g < 6; ++g) {
       for (int b = 0; b < 6; ++b) {
@@ -161,6 +181,7 @@ int main (int, char**) {
   }
 
   // RGB Color Cube.
+  name = "RGB Cube Background";
   for (int r = 0; r < 6; ++r) {
     for (int g = 0; g < 6; ++g) {
       for (int b = 0; b < 6; ++b) {
@@ -170,6 +191,7 @@ int main (int, char**) {
     }
   }
 
+  name = "Gray Foreground";
   // 256-color, grays.
   // grey == gray.
   test_parse("gray", fg(gray{0}));
@@ -178,9 +200,11 @@ int main (int, char**) {
   for (int i = 0; i < 24; ++i)
     test_parse(std::format("gray{}", i), fg(gray{i}));
 
+  name = "Gray Background";
   for (int i = 0; i < 24; ++i)
     test_parse(std::format("on gray{}", i), bg(gray{i}));
 
+  name = "TrueColor";
   // 24-bit color
   test_parse("0x0a1b2c"               , fg(rgb{0x0a1b2c}));
   test_parse("0x0a1b2c on color127"   , fg(rgb{0x0a1b2c}).bg(to_color(127)));
@@ -200,7 +224,7 @@ int main (int, char**) {
   t.is(clr::to_sgr(Style::Parse("0x0F1E2D")), "[38;2;15;30;45m", "tjg::color::to_sgr '0x0F1E2D' --> ^[[38;2;15;30;45m");
 
   // Native terminal reset.
-  t.is(std::string{clr::sgr_reset().data(), clr::sgr_reset().size()}, "[0m", "tjg::color::sgr_reset --> ^[[0m");
+  t.is(std::string{clr::sgr_reset()}, "[0m", "tjg::color::sgr_reset --> ^[[0m");
 
   // Specification round trips preserve independent brightness and color kinds.
   for (const auto* spec : {"bright red on cyan", "red on bright cyan",
@@ -208,7 +232,8 @@ int main (int, char**) {
   {
     const auto style     = Style::Parse(spec);
     const auto canonical = Style::Spec(style);
-    t.ok(Style::Parse(canonical) == style, "style specification round trip");
+    name = "style specification round trip";
+    test_style(Style::Parse(canonical), style);
     t.ok(tjg::strip_ansi(tjg::color::wrap_sgr(style, "sample")) == "sample",
           "styled text retains its visible content");
   }
@@ -221,7 +246,8 @@ int main (int, char**) {
     test_spec(style, "bold green on cyan");
     const auto unchanged = style;
     style.overlay(clr::text_style{});
-    t.ok(style == unchanged, "empty overlay leaves style unchanged");
+    name = "empty overlay leaves style unchanged";
+    test_style(style, unchanged);
     t.is(clr::to_sgr(Color{}), "", "empty style emits no opening SGR");
   }
 
@@ -264,7 +290,8 @@ int main (int, char**) {
     test_parse(Style::Spec(test_case.expected), test_case.expected);
   }
 
-  return 0;
+  t.print_results();
+  return !t.success();
 } // main
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -554,7 +554,8 @@ int main (int, char**)
   t.is    (address, "::",                                   "isIPv6Address " + input + " --> address correct");
   t.is    (port, 00,                                        "isIPv6Address " + input + " --> port correct");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

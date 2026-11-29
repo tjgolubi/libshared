@@ -477,7 +477,8 @@ int main (int, char**)
   t.is (Duration ("0s").formatISO (),     "PT0S", "formatISO: 0s -> 'PT0S'");
   t.is (Duration ("0s").formatVague (),   "", "formatVague: 0s -> ''");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

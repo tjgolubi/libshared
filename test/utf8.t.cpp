@@ -173,7 +173,8 @@ int main (int, char**)
   t.is (mk_wcwidth (0x5934),                            2, "mk_wcwidth U+5934 --> 2");
   t.is (mk_wcwidth (0xff0c),                            2, "mk_wcwidth U+ff0c --> 2"); // comma
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////
