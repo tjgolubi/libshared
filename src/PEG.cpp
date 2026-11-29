@@ -26,6 +26,7 @@
 
 #include <Lexer.h>
 #include <PEG.h>
+#include <tjg/color.hpp>
 #include <format>
 #include <iostream>
 #include <shared.h>
@@ -201,7 +202,7 @@ void PEG::loadFromString (const std::string& input)
   }
 
   if (_debug)
-    std::cout << dump ();
+    tjg::color::print("{}", dump ());
 
   // Validate the parsed grammar.
   validate ();
@@ -435,7 +436,7 @@ void PEG::validate () const
       if (_strict)
         throw std::format ("Definition '{}' is defined, but not referenced.", nu);
       else
-        std::cout << "Warning: Definition '" << nu << "' is defined, but not referenced.\n";
+        tjg::color::println("Warning: Definition '{}' is defined, but not referenced.", nu);
     }
   }
 

@@ -38,6 +38,8 @@
 #endif
 #include <utf8.h>
 
+namespace clr = tjg::color;
+
 ////////////////////////////////////////////////////////////////////////////////
 void Table::add (const std::string& col, bool alignLeft, bool wrap)
 {
@@ -206,10 +208,10 @@ std::string Table::render ()
   std::string extra       = std::string (_extra_padding, ' ');
   std::string intra       = std::string (_intra_padding, ' ');
 
-  std::string extra_odd   = tjg::color::wrap_sgr(_extra_odd,  extra);
-  std::string extra_even  = tjg::color::wrap_sgr(_extra_even, extra);
-  std::string intra_odd   = tjg::color::wrap_sgr(_intra_odd,  intra);
-  std::string intra_even  = tjg::color::wrap_sgr(_intra_even, intra);
+  std::string extra_odd   = clr::wrap_sgr(_extra_odd,  extra);
+  std::string extra_even  = clr::wrap_sgr(_extra_even, extra);
+  std::string intra_odd   = clr::wrap_sgr(_intra_odd,  intra);
+  std::string intra_even  = clr::wrap_sgr(_intra_even, intra);
 
   for (unsigned int i = 0; i < max_lines; ++i)
   {
@@ -223,7 +225,7 @@ std::string Table::render ()
       const auto& lines = headers[c];
       const auto padding = max_lines - lines.size ();
       if (i < padding)
-        tjg::color::format_to(append, _header, "{:{}}", "", widths[c]);
+        clr::format_to(append, _header, "{:{}}", "", widths[c]);
       else
         out += lines[i - padding];
     }
@@ -248,7 +250,7 @@ std::string Table::render ()
       if (c)
         out += intra;
 
-      tjg::color::format_to(append, _header, "{:-<{}}", "", widths[c]);
+      clr::format_to(append, _header, "{:-<{}}", "", widths[c]);
     }
 
     out += '\n';
@@ -292,7 +294,7 @@ std::string Table::render ()
         if (col)
         {
           if (!row_color.empty())
-            tjg::color::format_to(append, row_color, "{}", intra);
+            clr::format_to(append, row_color, "{}", intra);
           else
             out += (oddness ? intra_odd : intra_even);
         }
@@ -302,7 +304,7 @@ std::string Table::render ()
         else
         {
           auto cell_color = underlay(_color[row][col], row_color);
-          tjg::color::format_to(append, cell_color, "{:{}}", "", widths[col]);
+          clr::format_to(append, cell_color, "{:{}}", "", widths[col]);
         }
       }
 
@@ -354,16 +356,16 @@ void Table::renderCell (
 
     for (const auto& line : raw)
       if (alignLeft)
-        lines.push_back (tjg::color::wrap_sgr(color, leftJustify (line, width)));
+        lines.push_back (clr::wrap_sgr(color, leftJustify (line, width)));
       else
-        lines.push_back (tjg::color::wrap_sgr(color, rightJustify (line, width)));
+        lines.push_back (clr::wrap_sgr(color, rightJustify (line, width)));
   }
   else
   {
     if (alignLeft)
-      lines.push_back (tjg::color::wrap_sgr(color, leftJustify (value, width)));
+      lines.push_back (clr::wrap_sgr(color, leftJustify (value, width)));
     else
-      lines.push_back (tjg::color::wrap_sgr(color, rightJustify (value, width)));
+      lines.push_back (clr::wrap_sgr(color, rightJustify (value, width)));
   }
 }
 

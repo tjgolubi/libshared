@@ -37,6 +37,8 @@
 #include <tjg/color.hpp>
 #include <tjg/backslash.hpp>
 
+namespace clr = tjg::color;
+
 ////////////////////////////////////////////////////////////////////////////////
 Pig::Pig (const std::string& text)
 : _text {std::make_shared <std::string> (text)}
@@ -689,14 +691,14 @@ std::string Pig::str () const
 // part white on red, followed by the index equivalent.
 std::string Pig::dump () const
 {
-  using tc = tjg::color::term_color;
-  constexpr auto match_color   = tjg::color::text_style{tc::white, tc::green};
-  constexpr auto unmatch_color = tjg::color::text_style{tc::white, tc::red  };
+  using tc = clr::term_color;
+  constexpr auto match_color   = clr::text_style{tc::white, tc::green};
+  constexpr auto unmatch_color = clr::text_style{tc::white, tc::red  };
   auto match   = tjg::backslash_escape(_text->substr(0, _cursor));
   auto unmatch = tjg::backslash_escape(_text->substr(_cursor));
 
-  return std::format("{}{} {}/{}", tjg::color::styled(match,   match_color),
-                                   tjg::color::styled(unmatch, unmatch_color),
+  return std::format("{}{} {}/{}", clr::styled(match,   match_color),
+                                   clr::styled(unmatch, unmatch_color),
                                    _cursor, _text->length());
 
 #if 0

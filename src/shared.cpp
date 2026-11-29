@@ -31,6 +31,8 @@
 #include <cmath>
 #include <csignal>
 #include <cstring>
+#include <tjg/color.hpp>
+#include <cstdio>
 #include <format>
 #include <iostream>
 #include <shared.h>
@@ -45,6 +47,8 @@
 #ifdef _WIN32
 #include <windows.h>
 #endif
+
+namespace clr = tjg::color;
 
 static const int MAX_CHAR_DISPLAY_WIDTH = 2;
 static const std::string DEFAULT_SURROGATE_STR = ".";
@@ -719,7 +723,7 @@ static void signal_handler (int s)
 {
   if (s == SIGINT)
   {
-    std::cout << "\n\nInterrupted: No changes made.\n";
+    clr::println("\n\nInterrupted: No changes made.");
     exit (1);
   }
 }
@@ -733,8 +737,8 @@ bool confirm (const std::string& question)
 
   do
   {
-    std::cout << question
-              << " (yes/no) ";
+    clr::print("{} (yes/no) ", question);
+    std::fflush(stdout);
 
     std::string answer;
     std::getline (std::cin, answer);
@@ -872,7 +876,8 @@ int execute (
 
     argv[args.size () + 1] = nullptr;
     int rc = execvp (executable.c_str (), argv);
-    std::cerr << "Failed to execute '" << executable << "' Error: " << strerror (errno) << '\n';
+    clr::println(stderr, "Failed to execute '{}' Error: {}", executable, strerror (errno));
+    std::fflush (stderr);
     _exit (rc);
   }
 

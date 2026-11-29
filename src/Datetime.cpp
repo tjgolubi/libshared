@@ -28,6 +28,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cstdlib>
+#include <tjg/color.hpp>
 #include <format>
 #include <iomanip>
 #include <iostream>
@@ -3138,7 +3139,7 @@ bool Datetime::initializeNthDayInMonth (const std::vector <std::string>& tokens)
           auto month = Datetime::monthOfYear (tokens[3]);
           if (month != -1)
           {
-            std::cout << "# ordinal=" << ordinal << " day=" << day << " in month=" << month << '\n';
+            tjg::color::println("# ordinal={} day={} in month={}", ordinal, day, month);
 
             // TODO Assume 1st of the month
             // TODO Assume current year
