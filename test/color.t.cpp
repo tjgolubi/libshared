@@ -26,8 +26,8 @@
 
 #include <Color.h>
 #include <tjg/strip_ansi.hpp>
-#include <cstdio>
 #include <test.h>
+#include <cstdio>
 
 namespace {
 
@@ -43,7 +43,7 @@ int main (int, char**) {
   using cube = clr::cube;
   using gray = clr::gray;
 
-  auto name = std::string_view{"No Name"};
+  auto name = std::string{"No Name"};
 
   auto test_style = [&](const clr::text_style& actual,
                         const clr::text_style& expect)
@@ -284,7 +284,7 @@ int main (int, char**) {
   }; // emphasis_cases
 
   for (const auto& test_case : emphasis_cases) {
-    const auto description = std::string(test_case.input);
+    name = std::format("Emphasis: {}", test_case.input);
     test_parse(test_case.input, test_case.expected);
     test_spec(test_case.expected, std::string_view{test_case.canonical});
     test_parse(Style::Spec(test_case.expected), test_case.expected);
