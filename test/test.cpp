@@ -443,6 +443,40 @@ void UnitTest::is (
 }
 
 ///////////////////////////////////////////////////////////////////////////////
+void UnitTest::is (
+  const tjg::color::text_style& actual,
+  const tjg::color::text_style& expected,
+  std::string_view name)
+{
+  ++_counter;
+  if (actual == expected)
+  {
+    ++_passed;
+    std::cout << green ("ok")
+              << " "
+              << _counter
+              << " - "
+              << name
+              << '\n';
+  }
+  else
+  {
+    ++_failed;
+    std::cout << red ("not ok")
+              << " "
+              << _counter
+              << " - "
+              << name
+              << "\n# expected: '"
+              << std::format("{:?}", expected)
+              << "'"
+              << "\n#      got: '"
+              << std::format("{:?}", actual)
+              << "'\n";
+  }
+}
+
+///////////////////////////////////////////////////////////////////////////////
 void UnitTest::diag (const std::string& text)
 {
   auto start = text.find_first_not_of (" \t\n\r\f");

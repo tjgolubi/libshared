@@ -29,6 +29,9 @@
 
 #include <ctime>
 #include <string>
+#include <string_view>
+
+namespace tjg::color { class text_style; }
 
 class UnitTest
 {
@@ -50,6 +53,8 @@ public:
   void is (unsigned char, unsigned char, const std::string&);
   void is (const std::string&, const std::string&, const std::string&);
   void is (const char*, const char*, const std::string&);
+  void is (const tjg::color::text_style&, const tjg::color::text_style&,
+           std::string_view desc);
   void diag (const std::string&);
   void pass (const std::string&);
   void fail (const std::string&);
