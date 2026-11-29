@@ -35,9 +35,9 @@ namespace {
 
 ////////////////////////////////////////////////////////////////////////////////
 int main (int, char**) {
-  auto t = UnitTest{40 + 256 + 256 + 6*6*6 + 6*6*6 + 1 + 24 + 24 + 7 + 6 + 12 + 13*3};
+  auto t = UnitTest{48 + 256 + 256 + 6*6*6 + 6*6*6 + 1 + 24 + 24 + 7 + 6 + 12 + 13*3};
 
-  using namespace clr = tjg::color;
+  namespace clr = tjg::color;
   using term = clr::term_color;
   using rgb  = clr::rgb;
   using cube = clr::cube;
@@ -47,16 +47,16 @@ int main (int, char**) {
     auto actual = Style::Parse(spec);
     auto desc   = std::format("Style::Parse('{}') -> '{:?}'", spec, expect);
     t.is(actual, expect, desc);
-  }
+  };
 
   auto test_spec = [&](const clr::text_style& style, std::string_view expect) {
     auto actual = Style::Spec(style);
     auto desc   = std::format("Style::Spec({:?}) -> '{}'", style, expect);
-    t.is(actual, expect, desc);
-  }
+    t.is(actual, std::string{expect}, desc);
+  };
 
   // Names matched to values.
-  test_parse(""       , fg());
+  test_parse(""       , clr::text_style{});
   test_parse("black"  , fg(term::black));
   test_parse("red"    , fg(term::red));
   test_parse("green"  , fg(term::green));
@@ -82,11 +82,11 @@ int main (int, char**) {
 
   // Simple blending.
   {
-    auto color = fg(term::red)
+    auto color = fg(term::red);
     color.overlay(bg(term::white));
     test_spec(color, "red on white");
 
-    color = fg(term::red).underline();
+    color = fg(term::red).underline().bold();
     color.overlay(bg(term::bright_white));
     test_spec(color, "underline bold red on bright white");
 
@@ -134,21 +134,21 @@ int main (int, char**) {
   test_parse("on white"  , bg(term::white  ));
 
   auto to_color = [](int idx) -> clr::color_t {
-    if (i < 0 || i > 255)
-      return {clr::nocolor};
-    if (i < 16)
-      return {tjg::enum_cast<term>(i)};
-    if (i < 232)
-      return {cube{i -  16}};
-    return {gray{i - 232}};
-  }
+    if (idx < 0 || idx > 255)
+      return {clr::no_color};
+    if (idx < 16)
+      return {tjg::enum_cast<term>(idx)};
+    if (idx < 232)
+      return {cube{idx -  16}};
+    return {gray{idx - 232}};
+  };
 
   // 256-color, basic colors.
   for (int i = 0; i < 256; ++i)
     test_parse(std::format("color{}", i), fg(to_color(i)));
 
   for (int i = 0; i < 256; ++i)
-    test_parse(std::format("on color{}", bg(to_color(i)));
+    test_parse(std::format("on color{}", i), bg(to_color(i)));
 
   // RGB Color Cube.
   for (int r = 0; r < 6; ++r) {
@@ -172,8 +172,8 @@ int main (int, char**) {
 
   // 256-color, grays.
   // grey == gray.
-  test_parse("gray", fg(term::gray));
-  test_parse("grey", fg(term::gray));
+  test_parse("gray", fg(gray{0}));
+  test_parse("grey", fg(gray{0}));
 
   for (int i = 0; i < 24; ++i)
     test_parse(std::format("gray{}", i), fg(gray{i}));
@@ -214,7 +214,7 @@ int main (int, char**) {
   }
 
   {
-    auto style = bold().fg(term::bright_red).bg(term::bright_blue);
+    auto style = clr::bold().fg(term::bright_red).bg(term::bright_blue);
     style.overlay(fg(term::green));
     test_spec(style, "bold green on bright blue");
     style.overlay(bg(term::cyan));
@@ -253,7 +253,7 @@ int main (int, char**) {
        fg(term::red).italic().faint().reverse().bg(to_color(173)),
        "faint italic inverse red on color173"},
     {"italic italic dim faint reverse inverse",
-       emph(Em::italic | Em::faint | Em::reverse),
+       clr::text_style{Em::italic | Em::faint | Em::reverse},
        "faint italic inverse"},
   }; // emphasis_cases
 
