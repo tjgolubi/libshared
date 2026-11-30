@@ -27,7 +27,7 @@
 #include <Lexer.h>
 #include <PEG.h>
 #include <format>
-#include <iostream>
+#include <cstdio>
 #include <print>
 #include <shared.h>
 #include <sstream>
@@ -202,7 +202,7 @@ void PEG::loadFromString (const std::string& input)
   }
 
   if (_debug)
-    std::print (std::cout, "{}", dump ());
+    std::print ("{}", dump ());
 
   // Validate the parsed grammar.
   validate ();
@@ -436,7 +436,7 @@ void PEG::validate () const
       if (_strict)
         throw std::format ("Definition '{}' is defined, but not referenced.", nu);
       else
-        std::println (std::cout, "Warning: Definition '{}' is defined, but not referenced.", nu);
+        std::println ("Warning: Definition '{}' is defined, but not referenced.", nu);
     }
   }
 

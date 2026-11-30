@@ -31,7 +31,7 @@
 #include <format>
 #include <format.h>
 #include <iomanip>
-#include <iostream>
+#include <cstdio>
 #include <print>
 #include <shared.h>
 #include <sstream>
@@ -3140,7 +3140,7 @@ bool Datetime::initializeNthDayInMonth (const std::vector <std::string>& tokens)
           auto month = Datetime::monthOfYear (tokens[3]);
           if (month != -1)
           {
-            std::println (std::cout, "# ordinal={} day={} in month={}", ordinal, day, month);
+            std::println ("# ordinal={} day={} in month={}", ordinal, day, month);
 
             // TODO Assume 1st of the month
             // TODO Assume current year

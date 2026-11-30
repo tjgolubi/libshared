@@ -27,7 +27,7 @@
 #include <Packrat.h>
 #include <format>
 #include <format.h>
-#include <iostream>
+#include <cstdio>
 #include <print>
 #include <shared.h>
 #include <unicode.h>
@@ -54,7 +54,7 @@ void Packrat::parse (const PEG& peg, const std::string& input)
   // The pig that will be sent down the pipe.
   Pig pig (input);
   if (_debug)
-    std::println (std::cout, "trace {}", pig.dump ());
+    std::println ("trace {}", pig.dump ());
 
   // Match the first rule.  Recursion does the rest.
   if (! matchRule (_tree->_name, pig, _tree, 0))
@@ -97,7 +97,7 @@ bool Packrat::matchRule (
   int indent)
 {
   if (_debug > 1)
-    std::println (std::cout, "trace {}matchRule {}", std::string (indent, ' '), rule);
+    std::println ("trace {}matchRule {}", std::string (indent, ' '), rule);
   auto checkpoint = pig.cursor ();
 
   for (const auto& production : _syntax.find (rule)->second)
@@ -116,7 +116,7 @@ bool Packrat::matchProduction (
   int indent)
 {
   if (_debug > 1)
-    std::println (std::cout, "trace {}matchProduction", std::string (indent, ' '));
+    std::println ("trace {}matchProduction", std::string (indent, ' '));
   auto checkpoint = pig.cursor ();
 
   auto collector = std::make_shared <Tree> ();
@@ -150,7 +150,7 @@ bool Packrat::matchTokenQuant (
   int indent)
 {
   if (_debug > 1)
-    std::println (std::cout, "trace {}matchTokenQuant {}", std::string (indent, ' '), token.dump ());
+    std::println ("trace {}matchTokenQuant {}", std::string (indent, ' '), token.dump ());
 
   // Must match exactly once, so run once and return the result.
   if (token._quantifier == PEG::Token::Quantifier::one)
@@ -166,9 +166,9 @@ bool Packrat::matchTokenQuant (
     // Check for a single match, succeed anyway.
     matchTokenLookahead (token, pig, parseTree, indent + 1);
     if (_debug > 1)
-      std::println (std::cout, "trace {}[32mmatch ?[0m {}", std::string (indent, ' '), token.dump ());
+      std::println ("trace {}[32mmatch ?[0m {}", std::string (indent, ' '), token.dump ());
     if (_debug)
-      std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+      std::println ("trace {} {}", pig.dump (), token.dump ());
     return true;
   }
 
@@ -186,9 +186,9 @@ bool Packrat::matchTokenQuant (
     }
 
     if (_debug > 1)
-      std::println (std::cout, "trace {}[32mmatch +[0m {}", std::string (indent, ' '), token.dump ());
+      std::println ("trace {}[32mmatch +[0m {}", std::string (indent, ' '), token.dump ());
     if (_debug)
-      std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+      std::println ("trace {} {}", pig.dump (), token.dump ());
     return true;
   }
 
@@ -202,9 +202,9 @@ bool Packrat::matchTokenQuant (
     }
 
     if (_debug > 1)
-      std::println (std::cout, "trace {}[32mmatch *[0m {}", std::string (indent, ' '), token.dump ());
+      std::println ("trace {}[32mmatch *[0m {}", std::string (indent, ' '), token.dump ());
     if (_debug)
-      std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+      std::println ("trace {} {}", pig.dump (), token.dump ());
     return true;
   }
 
@@ -221,7 +221,7 @@ bool Packrat::matchTokenLookahead (
   int indent)
 {
   if (_debug > 1)
-    std::println (std::cout, "trace {}matchTokenLookahead {}", std::string (indent, ' '), token.dump ());
+    std::println ("trace {}matchTokenLookahead {}", std::string (indent, ' '), token.dump ());
 
   if (token._lookahead == PEG::Token::Lookahead::none)
   {
@@ -260,7 +260,7 @@ bool Packrat::matchToken (
   int indent)
 {
   if (_debug > 1)
-    std::println (std::cout, "trace {}matchToken {}", std::string (indent, ' '), token.dump ());
+    std::println ("trace {}matchToken {}", std::string (indent, ' '), token.dump ());
 
   auto checkpoint = pig.cursor ();
   auto b = std::make_shared <Tree> ();
@@ -319,7 +319,7 @@ bool Packrat::matchIntrinsic (
   int indent)
 {
   if (_debug > 1)
-    std::println (std::cout, "trace {}matchIntrinsic {}", std::string (indent, ' '), token.dump ());
+    std::println ("trace {}matchIntrinsic {}", std::string (indent, ' '), token.dump ());
   auto checkpoint = pig.cursor ();
 
   // There are only 10 digits.
@@ -336,9 +336,9 @@ bool Packrat::matchIntrinsic (
       parseTree->addBranch (b);
 
       if (_debug > 1)
-        std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), digit);
+        std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), digit);
       if (_debug)
-        std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+        std::println ("trace {} {}", pig.dump (), token.dump ());
       return true;
     }
   }
@@ -357,9 +357,9 @@ bool Packrat::matchIntrinsic (
       parseTree->addBranch (b);
 
       if (_debug > 1)
-        std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), digit);
+        std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), digit);
       if (_debug)
-        std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+        std::println ("trace {} {}", pig.dump (), token.dump ());
       return true;
     }
   }
@@ -378,9 +378,9 @@ bool Packrat::matchIntrinsic (
       parseTree->addBranch (b);
 
       if (_debug > 1)
-        std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), character);
+        std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), character);
       if (_debug)
-        std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+        std::println ("trace {} {}", pig.dump (), token.dump ());
       return true;
     }
   }
@@ -401,9 +401,9 @@ bool Packrat::matchIntrinsic (
       parseTree->addBranch (b);
 
       if (_debug > 1)
-        std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), character);
+        std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), character);
       if (_debug)
-        std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+        std::println ("trace {} {}", pig.dump (), token.dump ());
       return true;
     }
   }
@@ -424,9 +424,9 @@ bool Packrat::matchIntrinsic (
       parseTree->addBranch (b);
 
       if (_debug > 1)
-        std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), character);
+        std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), character);
       if (_debug)
-        std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+        std::println ("trace {} {}", pig.dump (), token.dump ());
       return true;
     }
   }
@@ -447,9 +447,9 @@ bool Packrat::matchIntrinsic (
       parseTree->addBranch (b);
 
       if (_debug > 10)
-        std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), character);
+        std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), character);
       if (_debug)
-        std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+        std::println ("trace {} {}", pig.dump (), token.dump ());
       return true;
     }
   }
@@ -470,9 +470,9 @@ bool Packrat::matchIntrinsic (
       parseTree->addBranch (b);
 
       if (_debug > 1)
-        std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), character);
+        std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), character);
       if (_debug)
-        std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+        std::println ("trace {} {}", pig.dump (), token.dump ());
       return true;
     }
   }
@@ -493,9 +493,9 @@ bool Packrat::matchIntrinsic (
       parseTree->addBranch (b);
 
       if (_debug > 1)
-        std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), character);
+        std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), character);
       if (_debug)
-        std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+        std::println ("trace {} {}", pig.dump (), token.dump ());
       return true;
     }
   }
@@ -525,9 +525,9 @@ bool Packrat::matchIntrinsic (
       parseTree->addBranch (b);
 
       if (_debug > 1)
-        std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), word);
+        std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), word);
       if (_debug)
-        std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+        std::println ("trace {} {}", pig.dump (), token.dump ());
       return true;
     }
   }
@@ -556,9 +556,9 @@ bool Packrat::matchIntrinsic (
       parseTree->addBranch (b);
 
       if (_debug > 1)
-        std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), word);
+        std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), word);
       if (_debug)
-        std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+        std::println ("trace {} {}", pig.dump (), token.dump ());
       return true;
     }
   }
@@ -584,9 +584,9 @@ bool Packrat::matchIntrinsic (
         parseTree->addBranch (b);
 
         if (_debug > 1)
-          std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), value->second);
+          std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), value->second);
         if (_debug)
-          std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+          std::println ("trace {} {}", pig.dump (), token.dump ());
 
         return true;
       }
@@ -618,9 +618,9 @@ bool Packrat::matchIntrinsic (
         parseTree->addBranch (newBranch);
 
         if (_debug > 1)
-          std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), word);
+          std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), word);
         if (_debug)
-          std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+          std::println ("trace {} {}", pig.dump (), token.dump ());
 
         return true;
       }
@@ -630,7 +630,7 @@ bool Packrat::matchIntrinsic (
   }
 
   if (_debug > 1)
-     std::println (std::cout, "trace {}[31mfail[0m {}", std::string (indent, ' '), token._token);
+     std::println ("trace {}[31mfail[0m {}", std::string (indent, ' '), token._token);
   pig.restoreTo (checkpoint);
   return false;
 }
@@ -643,7 +643,7 @@ bool Packrat::matchCharLiteral (
   int indent)
 {
   if (_debug > 1)
-    std::println (std::cout, "trace {}matchCharLiteral {}", std::string (indent, ' '), token.dump ());
+    std::println ("trace {}matchCharLiteral {}", std::string (indent, ' '), token.dump ());
   auto checkpoint = pig.cursor ();
 
   if (token._token.length () >= 3 &&
@@ -661,15 +661,15 @@ bool Packrat::matchCharLiteral (
       parseTree->addBranch (b);
 
       if (_debug > 1)
-        std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), token._token);
+        std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), token._token);
       if (_debug)
-        std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+        std::println ("trace {} {}", pig.dump (), token.dump ());
       return true;
     }
   }
 
   if (_debug > 1)
-    std::println (std::cout, "trace {}[31mfail[0m {}", std::string (indent, ' '), token._token);
+    std::println ("trace {}[31mfail[0m {}", std::string (indent, ' '), token._token);
   pig.restoreTo (checkpoint);
   return false;
 }
@@ -682,7 +682,7 @@ bool Packrat::matchStringLiteral (
   int indent)
 {
   if (_debug > 1)
-    std::println (std::cout, "trace {}matchStringLiteral {}", std::string (indent, ' '), token.dump ());
+    std::println ("trace {}matchStringLiteral {}", std::string (indent, ' '), token.dump ());
   auto checkpoint = pig.cursor ();
 
   std::string literal = token._token.substr (1, token._token.length () - 2);
@@ -696,14 +696,14 @@ bool Packrat::matchStringLiteral (
     parseTree->addBranch (b);
 
     if (_debug > 1)
-      std::println (std::cout, "trace {}[32mmatch[0m {}", std::string (indent, ' '), literal);
+      std::println ("trace {}[32mmatch[0m {}", std::string (indent, ' '), literal);
     if (_debug)
-      std::println (std::cout, "trace {} {}", pig.dump (), token.dump ());
+      std::println ("trace {} {}", pig.dump (), token.dump ());
     return true;
   }
 
   if (_debug > 1)
-    std::println (std::cout, "trace {}[31mfail[0m {}", std::string (indent, ' '), token._token);
+    std::println ("trace {}[31mfail[0m {}", std::string (indent, ' '), token._token);
   pig.restoreTo (checkpoint);
   return false;
 }

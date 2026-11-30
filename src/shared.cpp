@@ -33,6 +33,7 @@
 #include <cstring>
 #include <format.h>
 #include <iostream>
+#include <cstdio>
 #include <print>
 #include <shared.h>
 #include <sstream>
@@ -734,8 +735,8 @@ bool confirm (const std::string& question)
 
   do
   {
-    std::print (std::cout, "{} (yes/no) ", question);
-    std::cout.flush ();
+    std::print ("{} (yes/no) ", question);
+    std::fflush(stdout);
 
     std::string answer;
     std::getline (std::cin, answer);
@@ -873,7 +874,8 @@ int execute (
 
     argv[args.size () + 1] = nullptr;
     int rc = execvp (executable.c_str (), argv);
-    std::println (std::cerr, "Failed to execute '{}' Error: {}", executable, strerror (errno));
+    std::println (stderr, "Failed to execute '{}' Error: {}", executable, strerror (errno));
+    std::fflush(stderr);
     _exit (rc);
   }
 
