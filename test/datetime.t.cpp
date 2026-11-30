@@ -689,7 +689,6 @@ int main (int, char**)
     // Test for Y2038 problem
     Datetime f_epoch (2039, 1, 1);
     std::println ("# 2039-1-1 is {}", (long long)f_epoch.toEpoch ());
-    std::fflush (stdout);
     t.ok ((long long)f_epoch.toEpoch () > 2147483647, "9/01/2039 > 2,147,483,647");
 
     Datetime f_iso (2147483650);
@@ -942,7 +941,6 @@ int main (int, char**)
 
       Datetime first ("1st");
       std::println ("actual (first - relative:true): {} now: {}", first.toISO (), now.toISO ());
-      std::fflush (stdout);
       if (now.day () >= 1)
         t.notok (first.sameMonth (now), "1st not in same month as now");
       else
@@ -951,7 +949,6 @@ int main (int, char**)
 
       Datetime second ("2nd");
       std::println ("actual (second - relative:true): {} now: {}", second.toISO (), now.toISO ());
-      std::fflush (stdout);
       if (now.day () >= 2)
         t.notok (second.sameMonth (now), "2nd not in same month as now");
       else
@@ -960,7 +957,6 @@ int main (int, char**)
 
       Datetime third ("3rd");
       std::println ("actual (third - relative:true): {} now: {}", third.toISO (), now.toISO ());
-      std::fflush (stdout);
       if (now.day () >= 3)
         t.notok (third.sameMonth (now), "3rd not in same month as now");
       else
@@ -969,7 +965,6 @@ int main (int, char**)
 
       Datetime fourth ("4th");
       std::println ("actual (fourth - relative:true): {} now: {}", fourth.toISO (), now.toISO ());
-      std::fflush (stdout);
       if (now.day () >= 4)
         t.notok (fourth.sameMonth (now), "4th not in same month as now");
       else
@@ -982,7 +977,6 @@ int main (int, char**)
 
       Datetime first ("1st");
       std::println ("actual (first - relative:false): {} now: {}", first.toISO (), now.toISO ());
-      std::fflush (stdout);
       if (now.day () >= 1)
         t.ok (first.month() == now.month(), "1st in same month as now");
       else
@@ -991,7 +985,6 @@ int main (int, char**)
 
       Datetime second ("2nd");
       std::println ("actual (second - relative:false): {} now: {}", second.toISO (), now.toISO ());
-      std::fflush (stdout);
       if (now.day () >= 2)
         t.ok (second.month() == now.month(), "2nd in same month as now");
       else
@@ -1000,7 +993,6 @@ int main (int, char**)
 
       Datetime third ("3rd");
       std::println ("actual (third - relative:false): {} now: {}", third.toISO (), now.toISO ());
-      std::fflush (stdout);
       if (now.day () >= 3)
         t.ok (third.month() == now.month(), "3rd in same month as now");
       else
@@ -1009,7 +1001,6 @@ int main (int, char**)
 
       Datetime fourth ("4th");
       std::println ("actual (fourth - relative:false): {} now: {}", fourth.toISO (), now.toISO ());
-      std::fflush (stdout);
       if (now.day () >= 4)
         t.ok (fourth.month() == now.month(), "4th in same month as now");
       else

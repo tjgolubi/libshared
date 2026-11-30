@@ -721,7 +721,7 @@ static void signal_handler (int s)
 {
   if (s == SIGINT)
   {
-    std::cout << "\n\nInterrupted: No changes made.\n";
+    std::println(stderr, "\n\nInterrupted: No changes made.");
     exit (1);
   }
 }
