@@ -84,7 +84,8 @@ int main (int, char**)
   }
   catch (const std::string& e) { t.pass ("intrinsic: 'ac' " + e); }
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

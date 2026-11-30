@@ -50,7 +50,8 @@ int main (int, char**)
   t.is (matches[1], "abcd", "partial match on 'abcd'");
   t.is (matches[2], "abcde", "partial match on 'abcde'");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

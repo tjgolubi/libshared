@@ -200,7 +200,8 @@ int main (int, char**)
   // std::string Color::end () const;
   t.is (Color ("red").end (), "[0m", "Color::end --> ^[[0m");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

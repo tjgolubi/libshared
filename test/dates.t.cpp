@@ -273,7 +273,8 @@ int main (int, char**)
   t.ok (midsommarafton < midsommar, "midsommarafton < midsommar");
   t.ok (juhannus == midsommarafton, "juhannus == midsommarafton");
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

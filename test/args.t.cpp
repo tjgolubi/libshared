@@ -91,8 +91,9 @@ int main (int, char**)
 
   // TODO Test ambiguous abbreviations.
 
-  return 0;
-}
+  t.print_results();
+  return !t.success();
+} // main
 
 ////////////////////////////////////////////////////////////////////////////////
 

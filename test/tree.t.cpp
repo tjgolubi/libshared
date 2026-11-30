@@ -75,7 +75,8 @@ int main (int, const char*[])
 
   ut.is (t.count (), 5, "t.count");
 
-  return 0;
+  ut.print_results();
+  return !ut.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

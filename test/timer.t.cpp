@@ -61,7 +61,8 @@ int main (int, char**)
   t.diag (std::format ("Running total {:.6f} us", t2.total_us ()));
   t.diag (std::format ("Running total {:.6f} ns", t2.total_ns ()));
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

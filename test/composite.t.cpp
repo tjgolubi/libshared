@@ -175,7 +175,8 @@ int main (int, char**)
   c10.add ("\a\aff", 45, Color ("black on bright yellow"));  // zero-width characters at beginning of layer
   t.diag (c10.str ());
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

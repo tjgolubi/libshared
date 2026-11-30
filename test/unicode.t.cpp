@@ -187,7 +187,8 @@ int main (int, char**)
   t.notok (unicodeAlpha (0x3004), "U+3004 (〄) ! unicodeAlpha");
 #endif
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -69,7 +69,8 @@ int main (int, char**)
   }
   catch (const std::string& e) { t.fail ("external: 'foo3' " + e); }
 
-  return 0;
+  t.print_results();
+  return !t.success();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

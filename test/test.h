@@ -26,47 +26,60 @@
 
 #ifndef INCLUDED_UNITTEST
 #define INCLUDED_UNITTEST
+#pragma once
 
 #include <ctime>
 #include <string>
+#include <string_view>
+#include <functional>
 
-class UnitTest
-{
+class UnitTest {
+private:
+  int _planned = 0;
+  int _counter = 0;
+  int _passed  = 0;
+  int _failed  = 0;
+  int _skipped = 0;
+
 public:
-  UnitTest ();
-  UnitTest (int);
-  ~UnitTest ();
+  UnitTest() = default;
+  UnitTest(const UnitTest&) = default;
+  ~UnitTest() = default;
 
-  void plan (int);
-  void planMore (int);
-  void ok (bool, const std::string&);
-  void notok (bool, const std::string&);
-  void is (bool, bool, const std::string&);
-  void is (int, int, const std::string&);
-  void is (size_t, size_t, const std::string&);
-  void is (time_t, time_t, const std::string&);
-  void is (double, double, const std::string&);
-  void is (double, double, double, const std::string&);
-  void is (unsigned char, unsigned char, const std::string&);
-  void is (const std::string&, const std::string&, const std::string&);
-  void is (const char*, const char*, const std::string&);
-  void diag (const std::string&);
-  void pass (const std::string&);
-  void fail (const std::string&);
-  void skip (const std::string&);
+  explicit UnitTest(int plan);
+
+  bool success() const { return (_failed == 0); }
+  void print_results();
+
+  using fail_fn = std::function<std::string()>;
 
 private:
-  std::string red (const std::string&);
-  std::string green (const std::string&);
-  std::string yellow (const std::string&);
+  template<typename T>
+  void compare(const T& actual, const T& expect, std::string_view name);
 
-private:
-  int _planned;
-  int _counter;
-  int _passed;
-  int _failed;
-  int _skipped;
-};
+public:
+  void plan(int plan_) { *this = UnitTest{plan_}; }
+  void planMore(int plan_);
+
+  void ok(bool condition, std::string_view name, fail_fn on_fail = {});
+
+  void notok(bool condition, std::string_view name)
+  { return ok(!condition, name); }
+
+  void is(bool   actual, bool   expect, std::string_view name);
+  void is(int    actual, int    expect, std::string_view name);
+  void is(std::size_t actual, std::size_t expect, std::string_view name);
+  void is(std::time_t actual, std::time_t expect, std::string_view name);
+  void is(double actual, double expect, std::string_view name);
+  void is(double actual, double expect, double tolerance, std::string_view name);
+  void is(unsigned char actual, unsigned char expect, std::string_view name);
+  void is(std::string_view actual, std::string_view expect, std::string_view name);
+  void is(const char* actual, const char* expect, std::string_view name);
+  void diag(std::string_view name);
+  void pass(std::string_view name);
+  void fail(std::string_view name);
+  void skip(std::string_view name);
+}; // UnitTest
 
 #endif
 
