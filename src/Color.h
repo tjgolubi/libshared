@@ -28,6 +28,10 @@
 #define INCLUDED_COLOR
 
 #include <string>
+#include <string_view>
+#include <tjg/color/text_style.hpp>
+
+using XColor = tjg::color::text_style;
 
 #define _COLOR_24BIT     0x0000000080000000  // 24-bit mode.
 #define _COLOR_INVERSE   0x0000000040000000  // Inverse attribute.
@@ -79,7 +83,20 @@ private:
   std::string bg () const;
 
 private:
+  friend XColor FmColor (Color);
+
   unsigned long int _value;
 };
+
+[[nodiscard]] XColor FmColor (Color);
+// Throws std::invalid_argument if the style cannot be encoded by Color.
+[[nodiscard]] Color ToColor (const XColor&);
+
+namespace Style {
+
+[[nodiscard]] XColor Parse(std::string_view);
+[[nodiscard]] std::string Spec(const XColor&);
+
+} // Style
 
 #endif

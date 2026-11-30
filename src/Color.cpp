@@ -25,6 +25,13 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <Color.h>
+#include <array>
+#include <cstdint>
+#include <limits>
+#include <stdexcept>
+#include <tjg/utility.hpp>
+#include <utility>
+#include <variant>
 #include <cstdlib>
 #include <format>
 #include <format.h>
@@ -837,3 +844,291 @@ std::string Color::bg () const
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+
+namespace clr = tjg::color;
+
+namespace {
+
+constexpr auto color_names = std::array<std::string_view, 9>{
+  "none", "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"
+};
+
+int find_color_name(std::string_view input) {
+  for (std::size_t i=0; i != color_names.size(); ++i) {
+    if (color_names[i] == input)
+      return static_cast<int>(i);
+  }
+  return -1;
+} // find_color_name
+
+[[nodiscard]] constexpr clr::color_t to_bright(clr::color_t color) noexcept {
+  if (!std::holds_alternative<clr::term_color>(color))
+    return color;
+  auto val = std::to_underlying(std::get<clr::term_color>(color)) | 0x08;
+  return tjg::enum_cast<clr::term_color>(val);
+}
+
+[[nodiscard]] constexpr
+clr::color_t indexed_color(int index) noexcept {
+  if (index >= 256)
+    return clr::no_color;
+  if (index < 16)
+    return tjg::enum_cast<clr::term_color>(index);
+  if (index < 232)
+    return clr::cube{index - 16};
+  return clr::gray{index - 232};
+} // indexed_color
+
+std::string to_string(clr::color_t color) {
+  if (std::holds_alternative<clr::no_color_t>(color)) return "none";
+
+  if (std::holds_alternative<clr::rgb>(color)) {
+    auto val = static_cast<clr::rgb::value_type>(std::get<clr::rgb>(color));
+    return std::format("{:#08x}", val);
+  }
+
+  if (std::holds_alternative<clr::term_color>(color)) {
+    auto val = std::to_underlying(std::get<clr::term_color>(color));
+    auto result = std::string{};
+    result.reserve(16);
+    constexpr auto bright_offset =
+        std::to_underlying(clr::term_color::gray);
+    if (val >= bright_offset) {
+      result = "bright ";
+      val -= bright_offset;
+    }
+    result += color_names[val + 1];
+    return result;
+  }
+
+  auto val = unsigned{0};
+  if (std::holds_alternative<clr::cube>(color))
+    val = std::get<clr::cube>(color).index() +  16;
+  else if (std::holds_alternative<clr::gray>(color))
+    val = std::get<clr::gray>(color).index() + 232;
+  return std::format("color{}", val);
+} // to_string
+
+} // local
+
+namespace Style {
+
+////////////////////////////////////////////////////////////////////////////////
+// Supports the following constructs:
+//   [bright] [color] [on color] [bright] [underline]
+//
+// Where [color] is one of:
+//   black
+//   red
+//   ...
+//   grayN    0 <= N <= 23     fg 38;5;232 + N              bg 48;5;232 + N
+//   greyN    0 <= N <= 23     fg 38;5;232 + N              bg 48;5;232 + N
+//   colorN   0 <= N <= 255    fg 38;5;N                    bg 48;5;N
+//   rgbRGB   0 <= R,G,B <= 5  fg 38;5;16 + R*36 + G*6 + B  bg 48;5;16 + R*36 + G*6 + B
+//   0xRRGGBB 0 <= R,G,B <= FF fg 38;2;R;G;B                bg 48;2;R;G;B
+auto Parse(std::string_view sv) -> clr::text_style {
+  auto spec = std::string{sv};
+
+  // Split spec into words.
+  auto words = split(spec, ' ');
+
+  // Parse foreground and background independently.
+  clr::color_t fg_value = clr::no_color;
+  clr::color_t bg_value = clr::no_color;
+
+  auto emph = clr::emphasis{};
+
+  clr::color_t* valptr = &fg_value;
+  bool bright = false;
+  int index   = -1;
+  for (auto& word : words) {
+    word = lowerCase(trim(word));
+
+         if (word == "bold")      emph |= clr::emphasis::bold;
+    else if (word == "bright")    bright = true;
+    else if (word == "underline") emph |= clr::emphasis::underline;
+    else if (word == "inverse" || word == "reverse")
+                                  emph |= clr::emphasis::reverse;
+    else if (word == "strike")    emph |= clr::emphasis::strike;
+    else if (word == "italic")    emph |= clr::emphasis::italic;
+    else if (word == "faint" || word == "dim")
+                                  emph |= clr::emphasis::faint;
+    else if (word == "on") {
+      if (bright) *valptr = to_bright(*valptr);
+      valptr = &bg_value;
+      bright = false;
+    }
+
+    // X where X is one of black, red, blue ...
+    else if ((index = find_color_name(word)) != -1) {
+      if (index > 0)
+        *valptr = tjg::enum_cast<clr::term_color>(index - 1);
+    }
+
+    // greyN/grayN, where 0 <= N <= 23.
+    else if (!word.compare(0, 4, "grey", 4)
+          || !word.compare(0, 4, "gray", 4))
+    {
+      index = strtol(word.substr(4).c_str(), nullptr, 10);
+      if (index < 0 || index > 23)
+        throw std::format("The color '{}' is not recognized.", word);
+      *valptr = clr::gray{index};
+    }
+
+    // rgbRGB, where 0 <= R,G,B <= 5.
+    else if (!word.compare(0, 3, "rgb", 3)) {
+      index = strtol(word.substr(3).c_str(), nullptr, 10);
+      if (word.length() != 6 || index < 0 || index > 555)
+        throw std::format("The color '{}' is not recognized.", word);
+
+      int r = strtol(word.substr(3, 1).c_str(), nullptr, 10);
+      int g = strtol(word.substr(4, 1).c_str(), nullptr, 10);
+      int b = strtol(word.substr(5, 1).c_str(), nullptr, 10);
+      if (   r < 0 || r > 5
+          || g < 0 || g > 5
+          || b < 0 || b > 5)
+        throw std::format("The color '{}' is not recognized.", word);
+      *valptr = clr::cube{r, g, b};
+    }
+
+    // colorN, where 0 <= N <= 255.
+    else if (!word.compare(0, 5, "color", 5)) {
+      index = strtol(word.substr(5).c_str(), nullptr, 10);
+      if (index < 0 || index > 255)
+        throw std::format("The color '{}' is not recognized.", word);
+      *valptr = indexed_color(index);
+    }
+
+    // 0xX where 0 <= X <= 0xFFFFFF.
+    else if (!word.compare(0, 2, "0x", 2)) {
+      auto color = strtoul(word.c_str (), nullptr, 16);
+      if (color > 0x00FFFFFF)
+        throw std::format("The color '{}' is not recognized.", word);
+      *valptr = clr::rgb{static_cast<clr::rgb::value_type>(color)};
+    }
+    else if (!word.empty())
+      throw std::format("The color '{}' is not recognized.", word);
+  }
+
+  if (bright) *valptr = to_bright(*valptr);
+
+  return clr::text_style{fg_value, bg_value, emph};
+
+} // Parse
+
+auto Spec(const clr::text_style& ts) -> std::string {
+  if (ts.empty()) return "";
+
+  auto desc = std::string{};
+  desc.reserve(64);
+
+  if (ts.is_strike())    desc += " strike";
+  if (ts.is_underline()) desc += " underline";
+  if (ts.is_faint())     desc += " faint";
+  if (ts.is_bold())      desc += " bold";
+  if (ts.is_italic())    desc += " italic";
+  if (ts.is_reverse())   desc += " inverse";
+
+  if (ts.has_fg()) {
+    desc += ' ';
+    desc += to_string(ts.fg());
+  }
+
+  if (ts.has_bg()) {
+    desc += " on ";
+    desc += to_string(ts.bg());
+  }
+
+  if (!desc.empty()) desc.erase(0, 1);
+  return desc;
+} // Spec
+
+} // Style
+
+XColor FmColor (Color legacy)
+{
+  const std::uint64_t value = legacy._value;
+  const auto channel = [value](bool background) -> clr::color_t {
+    if (!(value & (background ? _COLOR_HASBG : _COLOR_HASFG)))
+      return clr::no_color;
+
+    if (value & _COLOR_24BIT)
+      return clr::rgb{static_cast<clr::rgb::value_type>(
+          (value >> (background ? 32 : 0)) & _COLOR_24BIT_FG)};
+
+    const auto index = static_cast<int>((value >> (background ? 8 : 0)) & _COLOR_FG);
+    if (value & _COLOR_256)
+      return indexed_color(index);
+    if (index == Color::nocolor)
+      return clr::no_color;
+
+    const auto color = tjg::enum_cast<clr::term_color>(index - 1);
+    return background && (value & _COLOR_BRIGHT) ? to_bright(color) : color;
+  };
+
+  auto emphasis = clr::emphasis::none;
+  if (value & _COLOR_BOLD)      emphasis |= clr::emphasis::bold;
+  if (value & _COLOR_INVERSE)   emphasis |= clr::emphasis::reverse;
+  if (value & _COLOR_UNDERLINE) emphasis |= clr::emphasis::underline;
+  return XColor{channel(false), channel(true), emphasis};
+}
+
+Color ToColor (const XColor& style)
+{
+  constexpr auto supported = clr::emphasis::bold | clr::emphasis::reverse |
+                             clr::emphasis::underline;
+  if (style.is_absolute() || (std::to_underlying(style.emph()) & ~std::to_underlying(supported)))
+    throw std::invalid_argument("Legacy Color cannot represent this style's emphasis or reset.");
+
+  auto fg = style.fg();
+  auto bg = style.bg();
+  // Legacy Color uses one encoding for both channels.
+  if (style.has_fg() && style.has_bg() && fg.index() != bg.index()) {
+    fg = clr::to_rgb(fg);
+    bg = clr::to_rgb(bg);
+  }
+
+  const bool rgb = std::holds_alternative<clr::rgb>(fg) || std::holds_alternative<clr::rgb>(bg);
+
+  const auto needs_index = [](const clr::color_t& channel) {
+    return std::holds_alternative<clr::cube>(channel) ||
+           std::holds_alternative<clr::gray>(channel);
+  };
+  const auto terminal_fg = std::get_if<clr::term_color>(&fg);
+  const bool indexed = needs_index(fg) || needs_index(bg) ||
+                       (terminal_fg && std::to_underlying(*terminal_fg) >= 8);
+
+  std::uint64_t value = rgb ? _COLOR_24BIT : indexed ? _COLOR_256 : 0;
+  if (style.is_bold())      value |= _COLOR_BOLD;
+  if (style.is_reverse())   value |= _COLOR_INVERSE;
+  if (style.is_underline()) value |= _COLOR_UNDERLINE;
+
+  const auto encode = [&](const clr::color_t& channel, bool background) {
+    if (const auto color = std::get_if<clr::rgb>(&channel))
+      return static_cast<std::uint64_t>(static_cast<clr::rgb::value_type>(*color));
+    if (const auto terminal = std::get_if<clr::term_color>(&channel)) {
+      const auto index = std::to_underlying(*terminal);
+      if (indexed)
+        return static_cast<std::uint64_t>(index);
+
+      // Legacy 16-color mode has a separate bright bit for the background.
+      if (background && index >= 8)
+        value |= _COLOR_BRIGHT;
+      return static_cast<std::uint64_t>((index & 7) + 1);
+    }
+    if (const auto cube = std::get_if<clr::cube>(&channel))
+      return std::uint64_t{16} + cube->index();
+    return std::uint64_t{232} + std::get<clr::gray>(channel).index();
+  };
+
+  if (style.has_fg())
+    value |= _COLOR_HASFG | encode(fg, false);
+  if (style.has_bg()) {
+    const auto background = encode(bg, true);
+    value |= _COLOR_HASBG | (background << (rgb ? 32 : 8));
+  }
+
+  if (value > std::numeric_limits<unsigned long>::max())
+    throw std::invalid_argument("Legacy Color cannot store this style on this platform.");
+  return Color{static_cast<unsigned long>(value)};
+}

@@ -57,6 +57,7 @@ set (shared_SRCS Args.cpp
                  ${shared_HEADERS})
 
 add_library (shared STATIC ${shared_SRCS})
+target_link_libraries (shared PUBLIC tjg::tjg)
 
 if (LIBSHARED_IS_TOP_LEVEL)
   set (CMAKE_INSTALL_LIBDIR lib CACHE PATH "Output directory for libraries")

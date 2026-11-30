@@ -1,0 +1,4 @@
+[submodule "ext/color"]
+	path = ext/color
+	url = https://github.com/tjgolubi/color.git
+	branch = dev

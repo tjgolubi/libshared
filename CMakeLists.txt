@@ -1,4 +1,4 @@
-cmake_minimum_required (VERSION 3.21)
+cmake_minimum_required (VERSION 3.31)
 set (CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 set (HAVE_CMAKE true)
 # https://cmake.org/cmake/help/latest/prop_tgt/CXX_STANDARD.html
@@ -14,6 +14,11 @@ if (CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
 endif ()
 
 include (CXXSniffer)
+
+if (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ext/color/CMakeLists.txt")
+  message (FATAL_ERROR "Initialize the color submodule with: git submodule update --init -- ext/color")
+endif ()
+add_subdirectory (ext/color)
 
 include (CheckFunctionExists)
 
