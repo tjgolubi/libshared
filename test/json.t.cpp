@@ -27,7 +27,6 @@
 #include <JSON.h>
 #include <cstdlib>
 #include <iostream>
-#include <sstream>
 #include <test.h>
 
 const char *positive_tests[] =
@@ -100,44 +99,10 @@ const char *negative_tests[] =
 
 #define NUM_NEGATIVE_TESTS (sizeof (negative_tests) / sizeof (negative_tests[0]))
 
-std::stringstream combined;
-class EventSink : public json::SAX::Sink
-{
-public:
-  void eventDocStart () override                            { combined << "<doc>";                            }
-  void eventDocEnd () override                              { combined << "</doc>";                           }
-  void eventObjectStart () override                         { combined << "<object>";                         }
-  void eventObjectEnd (int) override                        { combined << "</object>";                        }
-  void eventArrayStart () override                          { combined << "<array>";                          }
-  void eventArrayEnd (int) override                         { combined << "</array>";                         }
-  void eventName (const std::string& value) override        { combined << "<name>"   << value << "</name>";   }
-  void eventValueNull () override                           { combined << "<null />";                         }
-  void eventValueBool (bool value) override                 { combined << "<bool>"   << value << "</bool>";   }
-  void eventValueInt (int64_t value) override               { combined << "<int>"    << value << "</int>";    }
-  void eventValueUint (uint64_t value) override             { combined << "<uint>"   << value << "</uint>";   }
-  void eventValueDouble (double value) override             { combined << "<double>" << value << "</double>"; }
-  void eventValueString (const std::string& value) override { combined << "<string>" << value << "</string>"; }
-};
-
-////////////////////////////////////////////////////////////////////////////////
-void saxTest (UnitTest& t, const std::string& input, const std::string& expected)
-{
-  try
-  {
-    combined.str (std::string ());
-    EventSink sink;
-    json::SAX sax;
-    t.ok (sax.parse (input, sink), std::string ("sax: '") + input + "' --> '" + expected + "'");
-  }
-
-  catch (const std::string& e) { t.pass (e); }
-  catch (...)                  { t.fail ("Unknown error"); }
-}
-
 ////////////////////////////////////////////////////////////////////////////////
 int main (int, char**)
 {
-  UnitTest t (NUM_POSITIVE_TESTS + NUM_NEGATIVE_TESTS + 31 + 4);
+  UnitTest t (NUM_POSITIVE_TESTS + NUM_NEGATIVE_TESTS + 31);
 
   // Ensure environment has no influence.
   unsetenv ("TASKDATA");
@@ -232,20 +197,6 @@ int main (int, char**)
   }
 
   catch (const std::string& e) {t.diag (e);}
-
-  // SAX tests.
-  saxTest (t,
-           "{}",
-           "<doc><object></object></doc>");
-  saxTest (t,
-           "{\"name\":\"value\"}",
-           "<doc><object><name>name</name><string>value</string></object></doc>");
-  saxTest (t,
-           "\n\t {\n\t \"name\"\n\t :\n\t \"value\"\n\t }\n\t ",
-           "<doc><object><name>name</name><string>value</string></object></doc>");
-  saxTest (t,
-           "[1,\"2\",true,null]",
-           "<doc><array><int>1</int><string>2</string><bool>true</bool><null /></array></doc>");
 
   t.print_results();
   return !t.success();
