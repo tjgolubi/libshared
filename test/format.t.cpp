@@ -31,7 +31,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 int main (int, char**)
 {
-  UnitTest t (79);
+  UnitTest t (66);
 
   using tjg::clipped;
   t.is(std::format("{:4.2f}", clipped(9.999)), "10.0",
@@ -97,29 +97,6 @@ int main (int, char**)
   t.is (rightJustifyZero (123, 5), "00123", "rightJustifyZero pads with leading zeroes");
   t.is (rightJustifyZero (0, 3),   "000",   "rightJustifyZero pads zero");
   t.is (rightJustifyZero (-12, 4), "0-12",  "rightJustifyZero pads before the minus sign");
-
-  // std::string formatBytes (size_t);
-  t.is (formatBytes (0), "0 B", "0 -> 0 B");
-
-  t.is (formatBytes (994),  "994 B",   "994 -> 994 B");
-  t.is (formatBytes (995),  "1.0 KiB", "995 -> 1.0 KiB");
-  t.is (formatBytes (999),  "1.0 KiB", "999 -> 1.0 KiB");
-  t.is (formatBytes (1000), "1.0 KiB", "1000 -> 1.0 KiB");
-  t.is (formatBytes (1001), "1.0 KiB", "1001 -> 1.0 KiB");
-
-  t.is (formatBytes (999999),  "1.0 MiB", "999999 -> 1.0 MiB");
-  t.is (formatBytes (1000000), "1.0 MiB", "1000000 -> 1.0 MiB");
-  t.is (formatBytes (1000001), "1.0 MiB", "1000001 -> 1.0 MiB");
-
-  t.is (formatBytes (999999999),  "1.0 GiB", "999999999 -> 1.0 GiB");
-  t.is (formatBytes (1000000000), "1.0 GiB", "1000000000 -> 1.0 GiB");
-  t.is (formatBytes (1000000001), "1.0 GiB", "1000000001 -> 1.0 GiB");
-
-  if constexpr (sizeof (size_t) >= 8)
-    t.is (formatBytes (static_cast<size_t> (12345600000000ULL)), "12,345.6 GiB",
-          "formatBytes groups thousands in the scaled value");
-  else
-    t.skip ("formatBytes grouping requires a byte count above 32 bits");
 
   t.is (formatTime (-1),          "-",     "formatTime renders negative durations as a dash");
   t.is (formatTime (0),           "-",     "formatTime renders zero as a dash");

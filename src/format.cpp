@@ -27,10 +27,8 @@
 #include <algorithm>
 #include <cmake.h>
 #include <cstring>
-#include <format>
 #include <format.h>
 #include <iomanip>
-#include <locale>
 #include <sstream>
 #ifndef _WIN32
 #include <strings.h>
@@ -72,32 +70,6 @@ std::string rightJustify (const int input, const int width)
 std::string rightJustify (const std::string& input, const int width)
 {
   return std::string (std::max<int> (width - utf8_text_width (input), 0), ' ') + input;
-}
-
-////////////////////////////////////////////////////////////////////////////////
-namespace
-{
-class byte_grouping : public std::numpunct<char>
-{
-  char do_decimal_point () const override { return '.'; }
-  char do_thousands_sep () const override { return ','; }
-  std::string do_grouping () const override { return "\3"; }
-};
-} // namespace
-
-////////////////////////////////////////////////////////////////////////////////
-// Convert a quantity in bytes to a more readable format.
-std::string formatBytes (size_t bytes)
-{
-  if (bytes < 995)
-    return std::format ("{} B", bytes);
-
-  static const std::locale grouped {std::locale::classic (), new byte_grouping};
-  if (bytes >= 995000000)
-    return std::format (grouped, "{:.1Lf} GiB", bytes / 1000000000.0);
-  if (bytes >= 995000)
-    return std::format (grouped, "{:.1Lf} MiB", bytes / 1000000.0);
-  return std::format (grouped, "{:.1Lf} KiB", bytes / 1000.0);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
