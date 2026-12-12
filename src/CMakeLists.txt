@@ -12,6 +12,7 @@ set (shared_HEADERS Color.h
                     RX.h
                     Table.h
                     Timer.h
+                    clipped.h
                     shared.h
                     format.h
                     unicode.h
@@ -28,6 +29,7 @@ set (shared_SRCS Color.cpp
                  RX.cpp
                  Table.cpp
                  Timer.cpp
+                 clipped.cpp
                  format.cpp
                  shared.cpp
                  unicode.cpp
@@ -43,4 +45,5 @@ if (LIBSHARED_IS_TOP_LEVEL)
   set (CMAKE_INSTALL_LIBDIR lib CACHE PATH "Output directory for libraries")
   install (TARGETS shared DESTINATION lib)
   install (FILES ${shared_HEADERS} DESTINATION include)
+  install (FILES tjg/format_specs.hpp DESTINATION include/tjg)
 endif ()

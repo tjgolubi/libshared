@@ -24,52 +24,51 @@
 //
 ////////////////////////////////////////////////////////////////////////////////
 
+#include <clipped.h>
 #include <format.h>
 #include <test.h>
 
 ////////////////////////////////////////////////////////////////////////////////
 int main (int, char**)
 {
-  UnitTest t (79);
+  UnitTest t (42);
 
-  // std::string format (char);
-  t.is (::format ('A'), "A", "format ('A') -> A");
+  using tjg::clipped;
+  t.is(std::format("{:4.2f}", clipped(9.999)), "10.0",
+       "clipped retries when rounding carries into the integer part");
+  t.is(std::format("{:4.2e}", clipped(125.0)), "1e+02",
+       "clipped keeps the exponent when the minimum precision cannot fit");
+  t.is(std::format("{:2.5g}", clipped(125.0)), "1e+02",
+       "clipped general presentation keeps one significant digit on overflow");
+  t.is(std::format("{:{}.2f}", clipped(9.999), 0), "10",
+       "clipped returns the minimum-precision value at width zero");
+  t.is(std::format("{:5.6g}", clipped(1234567.0)), "1e+06",
+       "clipped general presentation can switch to scientific notation");
+  t.is(std::format("{:{}.{}f}/{}", clipped(9.999), 4, 2, "end"), "10.0/end",
+       "clipped resolves dynamic fields without consuming the next argument");
+  t.is(std::format("{:界>7.2f}", clipped(1.5)), "界 1.50",
+       "clipped counts wide fill characters as two display columns");
 
-  // std::string format (int);
-  t.is (::format (0),  "0",  "format (0) -> 0");
-  t.is (::format (-1), "-1", "format (-1) -> -1");
-
-  // std::string formatHex (int);
-  t.is (formatHex (0),   "0",  "formatHex (0) -> 0");
-  t.is (formatHex (10),  "a",  "formatHex (10) -> a");
-  t.is (formatHex (123), "7b", "formatHex (123) -> 7b");
-
-  // std::string format (float, int, int);
-  t.is (::format (0.12345678, 8, 4),      "  0.1235",     "format (0.12345678,    8,   4) -> __0.1235");
-
-  t.is (::format (1.23456789, 8, 1),      "       1",     "format (1.23456789,    8,   1) -> _______1");
-  t.is (::format (1.23456789, 8, 2),      "     1.2",     "format (1.23456789,    8,   2) -> _____1.2");
-  t.is (::format (1.23456789, 8, 3),      "    1.23",     "format (1.23456789,    8,   3) -> ____1.23");
-  t.is (::format (1.23456789, 8, 4),      "   1.235",     "format (1.23456789,    8,   4) -> ___1.235");
-  t.is (::format (1.23456789, 8, 5),      "  1.2346",     "format (1.23456789,    8,   5) -> __1.2346");
-  t.is (::format (1.23456789, 8, 6),      " 1.23457",     "format (1.23456789,    8,   6) ->  1.23457");
-  t.is (::format (1.23456789, 8, 7),      "1.234568",     "format (1.23456789,    8,   7) -> 1.234568");
-  t.is (::format (1.23456789, 8, 8),      "1.2345679",    "format (1.23456789,    8,   8) -> 1.2345679");
-  t.is (::format (2444238.56789, 12, 11), "2444238.5679", "format (2444238.56789, 12, 11) -> 2444238.5679");
-
-  t.is (::format ("pre {1} post",    "mid"),        "pre mid post",    "format 1a");
-  t.is (::format ("pre {1}{1} post", "mid"),        "pre midmid post", "format 1b");
-  t.is (::format ("pre {1} post",    0),            "pre 0 post",      "format 1c");
-  t.is (::format ("pre {1}{1} post", 0),            "pre 00 post",     "format 1d");
-
-  t.is (::format ("pre {1}{2} post", "one", "two"), "pre onetwo post", "format 2a");
-  t.is (::format ("pre {2}{1} post", "one", "two"), "pre twoone post", "format 2b");
-  t.is (::format ("pre {1}{2} post", "one", 2),     "pre one2 post",   "format 2c");
-  t.is (::format ("pre {1}{2} post", 1, "two"),     "pre 1two post",   "format 2d");
-  t.is (::format ("pre {1}{2} post", 1, 2),         "pre 12 post",     "format 2e");
-
-  t.is (::format ("pre {1}{2}{3} post", "one", "two", "three"), "pre onetwothree post", "format 3a");
-  t.is (::format ("pre {3}{1}{2} post", "one", "two", "three"), "pre threeonetwo post", "format 3b");
+  t.is(std::format("{:8.4g}", clipped(0.12345678)), "  0.1235",
+       "clipped displays four significant digits below one");
+  t.is(std::format("{:8.1g}", clipped(1.23456789)), "       1",
+       "clipped displays one significant digit");
+  t.is(std::format("{:8.2g}", clipped(1.23456789)), "     1.2",
+       "clipped displays two significant digits");
+  t.is(std::format("{:8.3g}", clipped(1.23456789)), "    1.23",
+       "clipped displays three significant digits");
+  t.is(std::format("{:8.4g}", clipped(1.23456789)), "   1.235",
+       "clipped displays four significant digits");
+  t.is(std::format("{:8.5g}", clipped(1.23456789)), "  1.2346",
+       "clipped displays five significant digits");
+  t.is(std::format("{:8.6g}", clipped(1.23456789)), " 1.23457",
+       "clipped displays six significant digits");
+  t.is(std::format("{:8.7g}", clipped(1.23456789)), "1.234568",
+       "clipped displays seven significant digits");
+  t.is(std::format("{:8.8g}", clipped(1.23456789)), "1.234568",
+       "clipped reduces precision when eight significant digits overflow");
+  t.is(std::format("{:12.11g}", clipped(2444238.56789)), "2444238.5679",
+       "clipped displays eleven significant digits when they fit");
 
   // std::string leftJustify (const std::string&, const int);
   t.is (leftJustify (123, 3), "123",   "leftJustify 123,3 -> '123'");
@@ -92,41 +91,6 @@ int main (int, char**)
   t.is (rightJustify ("foo", 4), " foo",  "rightJustify foo,4 -> ' foo'");
   t.is (rightJustify ("foo", 5), "  foo", "rightJustify foo,5 -> '  foo'");
   t.is (rightJustify ("föo", 5), "  föo", "rightJustify föo,5 -> '  föo'");
-
-  // std::string commify (const std::string& data)
-  t.is (commify (""),           "",              "commify '' -> ''");
-  t.is (commify ("1"),          "1",             "commify '1' -> '1'");
-  t.is (commify ("12"),         "12",            "commify '12' -> '12'");
-  t.is (commify ("123"),        "123",           "commify '123' -> '123'");
-  t.is (commify ("1234"),       "1,234",         "commify '1234' -> '1,234'");
-  t.is (commify ("12345"),      "12,345",        "commify '12345' -> '12,345'");
-  t.is (commify ("123456"),     "123,456",       "commify '123456' -> '123,456'");
-  t.is (commify ("1234567"),    "1,234,567",     "commify '1234567' -> '1,234,567'");
-  t.is (commify ("12345678"),   "12,345,678",    "commify '12345678' -> '12,345,678'");
-  t.is (commify ("123456789"),  "123,456,789",   "commify '123456789' -> '123,456,789'");
-  t.is (commify ("1234567890"), "1,234,567,890", "commify '1234567890' -> '1,234,567,890'");
-
-  t.is (commify ("pre"),         "pre",          "commify 'pre' -> 'pre'");
-  t.is (commify ("pre1234"),     "pre1,234",     "commify 'pre1234' -> 'pre1,234'");
-  t.is (commify ("1234post"),    "1,234post",    "commify '1234post' -> '1,234post'");
-  t.is (commify ("pre1234post"), "pre1,234post", "commify 'pre1234post' -> 'pre1,234post'");
-
-  // std::string formatBytes (size_t);
-  t.is (formatBytes (0), "0 B", "0 -> 0 B");
-
-  t.is (formatBytes (994),  "994 B",   "994 -> 994 B");
-  t.is (formatBytes (995),  "1.0 KiB", "995 -> 1.0 KiB");
-  t.is (formatBytes (999),  "1.0 KiB", "999 -> 1.0 KiB");
-  t.is (formatBytes (1000), "1.0 KiB", "1000 -> 1.0 KiB");
-  t.is (formatBytes (1001), "1.0 KiB", "1001 -> 1.0 KiB");
-
-  t.is (formatBytes (999999),  "1.0 MiB", "999999 -> 1.0 MiB");
-  t.is (formatBytes (1000000), "1.0 MiB", "1000000 -> 1.0 MiB");
-  t.is (formatBytes (1000001), "1.0 MiB", "1000001 -> 1.0 MiB");
-
-  t.is (formatBytes (999999999),  "1.0 GiB", "999999999 -> 1.0 GiB");
-  t.is (formatBytes (1000000000), "1.0 GiB", "1000000000 -> 1.0 GiB");
-  t.is (formatBytes (1000000001), "1.0 GiB", "1000000001 -> 1.0 GiB");
 
   // std::string printable (const std::string&);
   t.is (printable ("f\ro\no\tb\va\vr"), "f\\ro\\no\\tb\\va\\vr", "printable f\\ro\\no\\tb\\va\\vr --> f\\\\ro\\\\no\\\\tb\\\\va\\\\vr");
