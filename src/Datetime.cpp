@@ -1525,8 +1525,8 @@ bool Datetime::initializeOrdinal (Pig& pig)
       number > 0             &&
       number <= 31)
   {
-    int character1;
-    int character2;
+    char character1;
+    char character2;
     if (pig.getCharacter (character1)     &&
         pig.getCharacter (character2)     &&
         ! unicodeLatinAlpha (pig.peek ()) &&
@@ -3715,9 +3715,9 @@ int Datetime::monthOfYear (const std::string& input)
 int Datetime::length (const std::string& format)
 {
   int len = 0;
-  for (auto& i : format)
+  for (auto& ch : format)
   {
-    switch (i)
+    switch (ch)
     {
     case 'm':
     case 'M':
@@ -3744,7 +3744,7 @@ int Datetime::length (const std::string& format)
     case 'B': len += 10; break;
 
     // Calculate the width, don't assume a single character width.
-    default:  len += mk_wcwidth (i); break;
+    default:  len += utf8_width(ch); break;
     }
   }
 

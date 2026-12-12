@@ -27,6 +27,8 @@
 #ifndef INCLUDED_PIG
 #define INCLUDED_PIG
 
+#include <tjg/color/styled_text.hpp>
+
 #include <memory>
 #include <string>
 #include <vector>
@@ -36,7 +38,7 @@ class Pig
 public:
   explicit Pig (const std::string&);
 
-  bool skip (int);
+  bool skip (char);
   bool skipN (const int quantity = 1);
   bool skipWS ();
   bool skipLiteral (const std::string&);
@@ -45,7 +47,7 @@ public:
   bool getUntil (int, std::string&);
   bool getUntilAscii (char, std::string&);
   bool getUntilWS (std::string&);
-  bool getCharacter (int&);
+  bool getCharacter (char&);
   bool getDigit (int&);
   bool getDigit2 (int&);
   bool getDigit3 (int&);
@@ -72,7 +74,7 @@ public:
 
   std::string substr (std::string::size_type, std::string::size_type) const;
   std::string str () const;
-  std::string dump () const;
+  tjg::color::styled_text dump () const;
 
 private:
   std::shared_ptr<std::string> _text;

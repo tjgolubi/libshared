@@ -24,32 +24,32 @@
 //
 ////////////////////////////////////////////////////////////////////////////////
 
-#ifndef INCLUDED_SHARED
-#define INCLUDED_SHARED
+#pragma once
 
 #include <algorithm>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 // shared.cpp, Non-UTF-8 aware.
-void wrapText (std::vector <std::string>&, const std::string&, const int, bool);
-int longestWord (const std::string&);
-int longestLine (const std::string&);
-bool extractLine (std::string&, const std::string&, int, bool, unsigned int&, char = '.');
-std::vector <std::string> split (const std::string&, const char);
-std::vector <std::string> split (const std::string&);
-std::string join (const std::string&, const std::vector<int>&);
-std::string join (const std::string&, const std::vector<std::string>&);
-std::string str_replace (const std::string&, const std::string&, const std::string&);
-std::string trim (const std::string&, const std::string& edible = " \t\n\f\r");
-std::string ltrim (const std::string&, const std::string& edible = " \t\n\f\r");
-std::string rtrim (const std::string&, const std::string& edible = " \t\n\f\r");
-bool compare (const std::string&, const std::string&, bool sensitive = true);
-bool closeEnough (const std::string&, const std::string&, unsigned int minLength = 0);
-int matchLength (const std::string&, const std::string&);
-std::string::size_type find (const std::string&, const std::string&, bool sensitive = true);
-std::string::size_type find (const std::string&, const std::string&, std::string::size_type, bool sensitive = true);
+void wrapText (std::vector<std::string>&, std::string_view, std::size_t, bool);
+std::size_t longestWord(std::string_view);
+std::size_t longestLine(std::string_view);
+bool extractLine(std::string&, const std::string&, std::size_t, bool, std::size_t&, char = '.');
+std::vector<std::string> split(std::string_view, char);
+std::vector<std::string> split(std::string_view);
+std::string join(std::string_view, const std::vector<int>&);
+std::string join(std::string_view, const std::vector<std::string>&);
+std::string str_replace(const std::string&, const std::string&, const std::string&);
+std::string trim(const std::string&, const std::string& edible = " \t\n\f\r");
+std::string ltrim(const std::string&, const std::string& edible = " \t\n\f\r");
+std::string rtrim(const std::string&, const std::string& edible = " \t\n\f\r");
+bool compare(const std::string&, const std::string&, bool sensitive = true);
+bool closeEnough(const std::string&, const std::string&, std::size_t minLength = 0);
+std::size_t matchLength(const std::string&, const std::string&);
+std::size_t find(const std::string&, const std::string&, bool sensitive = true);
+std::size_t find(const std::string&, const std::string&, std::size_t, bool sensitive = true);
 
 // List operations.
 template <class T> void listDiff (
@@ -91,5 +91,3 @@ std::string cppCompliance ();
 // ip.cpp
 bool isIPv4Address (const std::string&, std::string&, int&);
 bool isIPv6Address (const std::string&, std::string&, int&);
-
-#endif

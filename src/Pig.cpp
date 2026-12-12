@@ -25,13 +25,13 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <Pig.h>
-#include <algorithm>
-#include <cinttypes>
-#include <cstdlib>
-#include <shared.h>
-#include <sstream>
 #include <unicode.h>
 #include <utf8.h>
+#include <shared.h>
+#include <algorithm>
+#include <format>
+#include <cinttypes>
+#include <cstdlib>
 
 ////////////////////////////////////////////////////////////////////////////////
 Pig::Pig (const std::string& text)
@@ -40,7 +40,7 @@ Pig::Pig (const std::string& text)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-bool Pig::skip (int c)
+bool Pig::skip (char c)
 {
   if ((*_text)[_cursor] == c)
   {
@@ -205,9 +205,9 @@ bool Pig::getUntilWS (std::string& result)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-bool Pig::getCharacter (int& result)
+bool Pig::getCharacter (char& result)
 {
-  int c = (*_text)[_cursor];
+  char c = (*_text)[_cursor];
   if (c)
   {
     result = c;
@@ -564,7 +564,7 @@ bool Pig::getQuoted (char quote, std::string& result)
 
 ////////////////////////////////////////////////////////////////////////////////
 // Assumes that the options are sorted by decreasing length, so that if the
-// options contain 'fourteen' and 'four', the stream is first matched against
+// options contain 'fourteen' and 'four', the string is first matched against
 // the longer entry.
 bool Pig::getOneOf (
   const std::vector <std::string>& options,
@@ -683,22 +683,34 @@ std::string Pig::str () const
 ////////////////////////////////////////////////////////////////////////////////
 // Show the text, with the matched part in white on green, and the unmatched
 // part white on red, followed by the index equivalent.
-std::string Pig::dump () const
-{
-  std::stringstream out;
+tjg::color::styled_text Pig::dump() const {
+  namespace clr = tjg::color;
+  using clr::styled_text;
+  using clr::text_style;
+  using enum clr::term_color;
+
+  auto escape_newlines = [](std::string_view text) -> std::string {
+    auto result = std::string{};
+    result.reserve(text.size());
+    for (auto ch : text) {
+      if (ch == '\n')
+        result += "\\n";
+      else
+        result += ch;
+    }
+    return result;
+  }; // escape_newlines
+
+  constexpr auto cursor_style = text_style{white, green};
+  constexpr auto plain_style  = text_style{white, red};
+  auto out = styled_text{};
   if (_cursor)
-    out << "[37;42m"
-        << _text->substr (0, _cursor)
-        << "[0m";
+    out += styled_text{escape_newlines(_text->substr(0, _cursor)), cursor_style};
 
-  out << "[37;41m"
-      << _text->substr (_cursor)
-      << "[0m "
-      << _cursor
-      << '/'
-      << _text->length ();
+  out += styled_text{escape_newlines(_text->substr(_cursor)), plain_style};
+  out += std::format(" {}/{}", _cursor, _text->length());
 
-  return str_replace (out.str (), "\n", "\\n");
+  return out;
 }
 
 ////////////////////////////////////////////////////////////////////////////////

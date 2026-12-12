@@ -24,23 +24,20 @@
 //
 ////////////////////////////////////////////////////////////////////////////////
 
-#ifndef INCLUDED_UTF8
-#define INCLUDED_UTF8
+#pragma once
 
 #include <string>
+#include <string_view>
 
-char32_t utf8_codepoint (const std::string&);
-char32_t utf8_next_char (const std::string&, std::string::size_type&);
-std::string utf8_character (char32_t);
-int utf8_sequence (char lead);
-unsigned int utf8_length (const std::string&);
-unsigned int utf8_text_length (const std::string&);
-unsigned int utf8_width (const std::string& str);
-unsigned int utf8_text_width (const std::string&);
-std::string utf8_substr (const std::string&, unsigned int, unsigned int length = 0);
+char32_t utf8_codepoint(std::string_view);
+std::string utf8_character(char32_t);
+std::size_t utf8_length(std::string_view);
+std::size_t utf8_text_length(std::string_view);
+std::size_t utf8_width(std::string_view str);
+std::size_t utf8_text_width(std::string_view);
+std::string_view utf8_substr(std::string_view, std::size_t start,
+                             std::size_t length = std::string_view::npos);
 
-const std::string utf8_truncate_to_width (const std::string&, unsigned int target_width);
-
-int mk_wcwidth (char32_t);
-
-#endif
+std::string_view utf8_truncate_to_width(std::string_view, std::size_t target_width);
+char32_t utf8_next_char(std::string_view input, std::string::size_type& pos);
+std::size_t utf8_width(char32_t);
