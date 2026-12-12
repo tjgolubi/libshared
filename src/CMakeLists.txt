@@ -37,8 +37,6 @@ set (shared_SRCS Color.cpp
                  ${shared_HEADERS})
 
 add_library (shared STATIC ${shared_SRCS})
-
-# Shared rendering interfaces expose fmt styles to consumers.
 target_link_libraries (shared PUBLIC tjg::tjg)
 
 if (LIBSHARED_IS_TOP_LEVEL)
