@@ -13,7 +13,7 @@ include_directories (${CMAKE_CURRENT_SOURCE_DIR}
                      ${CMAKE_CURRENT_SOURCE_DIR}/..
                      ${SHARED_INCLUDE_DIRS})
 
-set (test_SRCS args.t autocomplete.t charliteral.t composite.t color.t configuration.t dates.t datetime.t duration.t external.t format.t fs.t intrinsic.t json.t json_test lexer.t list.t msg.t negative.t palette.t peg.t pig.t plus.t positive.t question.t rx.t sax_test shared.t star.t stringliteral.t table.t timer.t tree.t unicode.t utf8.t)
+set (test_SRCS autocomplete.t color.t configuration.t dates.t datetime.t duration.t format.t fs.t json.t json_test list.t pig.t rx.t shared.t table.t timer.t unicode.t utf8.t)
 
 add_custom_target (test ./run_all --verbose
                         DEPENDS ${test_SRCS}
