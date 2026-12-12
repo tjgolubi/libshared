@@ -30,6 +30,7 @@
 #include <cmake.h>
 #include <cmath>
 #include <csignal>
+#include <cstdlib>
 #include <cstring>
 #include <tjg/color.hpp>
 #include <cstdio>
@@ -44,6 +45,7 @@
 #endif
 #include <utf8.h>
 #ifdef _WIN32
+#include <io.h>
 #include <windows.h>
 #endif
 
@@ -722,8 +724,13 @@ static void signal_handler (int s)
 {
   if (s == SIGINT)
   {
-    clr::println(stderr, "\n\nInterrupted: No changes made.");
-    exit (1);
+    constexpr char message[] = "\n\nInterrupted: No changes made.\n";
+#ifdef _WIN32
+    (void)::_write (2, message, sizeof (message) - 1);  // CRT stderr descriptor.
+#else
+    (void)::write (STDERR_FILENO, message, sizeof (message) - 1);
+#endif
+    std::_Exit (1);
   }
 }
 
