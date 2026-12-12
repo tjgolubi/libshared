@@ -49,8 +49,8 @@
 #pragma comment(lib, "shlwapi.lib")
 #endif
 #include <format>
-#include <format.h>
 #include <fstream>
+#include <tjg/color.hpp>
 #include <string>
 #include <vector>
 #include <sys/stat.h>
@@ -62,6 +62,8 @@
 #if defined __APPLE__
 #include <sys/syslimits.h>
 #endif
+
+namespace clr = tjg::color;
 
 // Fixes build with musl libc.
 #ifndef GLOB_TILDE
@@ -935,7 +937,7 @@ bool File::write (const std::string& name, const std::string& contents)
                      std::ios_base::out | std::ios_base::trunc);
   if (out.good ())
   {
-    out << contents;
+    clr::print (out, "{}", contents);
     out.close ();
     return out.good ();
   }
@@ -955,10 +957,10 @@ bool File::write (
   {
     for (auto& line : lines)
     {
-      out << line;
+      clr::print (out, "{}", line);
 
       if (addNewlines)
-        out << '\n';
+        clr::println (out, "");
     }
 
     out.close ();
