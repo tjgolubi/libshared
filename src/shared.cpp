@@ -35,6 +35,7 @@
 #include <iostream>
 #include <cstdio>
 #include <print>
+#include <tjg/color.hpp>
 #include <shared.h>
 #include <sstream>
 #ifndef _WIN32
@@ -735,7 +736,7 @@ bool confirm (const std::string& question)
 
   do
   {
-    std::print ("{} (yes/no) ", question);
+    tjg::color::print ("{} (yes/no) ", question);
     std::fflush(stdout);
 
     std::string answer;

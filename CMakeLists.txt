@@ -16,7 +16,7 @@ endif ()
 include (CXXSniffer)
 
 if (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ext/color/CMakeLists.txt")
-  message (FATAL_ERROR "Initialize the color submodule with: git submodule update --init -- ext/color")
+  message (FATAL_ERROR "Initialize the color submodule with: git submodule update --init --recursive")
 endif ()
 add_subdirectory (ext/color)
 

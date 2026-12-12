@@ -25,7 +25,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <shared.h>
-#include <print>
+#include <tjg/color.hpp>
 #include <test.h>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -251,7 +251,7 @@ int main (int, char**)
   text = "4444 333  ";
   offset = 0;
   while (extractLine (line, text, 9, true, offset))
-    std::println ("# line '{}' offset {}", line, offset);
+    tjg::color::println ("# line '{}' offset {}", line, offset);
 */
 
   // std::vector <std::string> split (const std::string& input, const char delimiter)

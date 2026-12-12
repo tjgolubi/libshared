@@ -27,7 +27,7 @@
 #include <FS.h>
 #include <JSON.h>
 #include <cstring>
-#include <print>
+#include <tjg/color.hpp>
 #include <string>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -35,7 +35,7 @@ int main (int argc, char** argv)
 {
   if (argc == 1)
   {
-    std::println (
+    tjg::color::println (
         "\nUsage: json_test [-q] <file | JSON> ...\n\n      -q        quiet, no JSON "
         "dump\n      <file>    file containing JSON\n      <JSON>    JSON string, may "
         "need to be quoted\n");
@@ -65,13 +65,13 @@ int main (int argc, char** argv)
           root = json::parse (argv[i]);
 
         if (root && !quiet)
-          std::println ("{}", root->dump ());
+          tjg::color::println ("{}", root->dump ());
 
         delete root;
       }
 
-      catch (const std::string& e) { std::println ("{}", e);         }
-      catch (...)                  { std::println ("Unknown error"); }
+      catch (const std::string& e) { tjg::color::println ("{}", e);         }
+      catch (...)                  { tjg::color::println ("Unknown error"); }
     }
   }
 
