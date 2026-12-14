@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 //
-// Copyright 2006 - 2021, Paul Beckingham, Federico Hernandez.
+// Copyright 2006 - 2021, Tomas Babej, Paul Beckingham, Federico Hernandez.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -20,67 +20,93 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 //
-// https://opensource.org/license/mit
+// https://www.opensource.org/licenses/mit-license.php
 //
 ////////////////////////////////////////////////////////////////////////////////
 
-#ifndef INCLUDED_UNITTEST
-#define INCLUDED_UNITTEST
 #pragma once
 
-#include <ctime>
+#include <concepts>
+#include <format>
 #include <string>
+#include <utility>
 #include <string_view>
 #include <functional>
 
 class UnitTest {
-private:
+ private:
   int _planned = 0;
   int _counter = 0;
   int _passed  = 0;
   int _failed  = 0;
   int _skipped = 0;
 
-public:
+ public:
+  using fail_fn = std::function<std::string()>;
+
   UnitTest() = default;
   UnitTest(const UnitTest&) = default;
   ~UnitTest() = default;
 
-  explicit UnitTest(int plan);
+  explicit UnitTest(int);
 
   bool success() const { return (_failed == 0); }
-  void print_results();
 
-  using fail_fn = std::function<std::string()>;
+  void plan(int planned) { *this = UnitTest{planned}; }
+  void planMore(int planned);
 
 private:
-  template<typename T>
-  void compare(const T& actual, const T& expect, std::string_view name);
+
+  template<typename Actual, typename Expected>
+  static fail_fn comparison_diagnostic(Actual actual, Expected expected)
+  {
+    return [actual, expected] {
+      return std::format("# expected: {}\n#      got: {}", expected, actual);
+    };
+  }
 
 public:
-  void plan(int plan_) { *this = UnitTest{plan_}; }
-  void planMore(int plan_);
+  void ok(bool condition, std::string_view name, bool expfail = false,
+          fail_fn on_fail = {});
 
-  void ok(bool condition, std::string_view name, fail_fn on_fail = {});
+  template<typename Callback>
+    requires std::constructible_from<fail_fn, Callback>
+  void ok(bool condition, std::string_view name, Callback&& on_fail)
+  { ok(condition, name, false, std::forward<Callback>(on_fail)); }
 
-  void notok(bool condition, std::string_view name)
-  { return ok(!condition, name); }
+  void notok(bool condition, std::string_view name, bool expfail = false)
+  { ok(!condition, name, expfail); }
 
-  void is(bool   actual, bool   expect, std::string_view name);
-  void is(int    actual, int    expect, std::string_view name);
-  void is(std::size_t actual, std::size_t expect, std::string_view name);
-  void is(std::time_t actual, std::time_t expect, std::string_view name);
-  void is(double actual, double expect, std::string_view name);
-  void is(double actual, double expect, double tolerance, std::string_view name);
-  void is(unsigned char actual, unsigned char expect, std::string_view name);
-  void is(std::string_view actual, std::string_view expect, std::string_view name);
-  void is(const char* actual, const char* expect, std::string_view name);
+  template<std::integral Actual, std::integral Expected>
+  void is(Actual actual, Expected expect, std::string_view name, bool expfail = false)
+  {
+    // Promote character types to numbers for comparisons and diagnostics.
+    auto number = []<typename T>(T value) {
+      if constexpr (std::same_as<T, bool>) return static_cast<int>(value);
+      else return +value;
+    };
+    const auto lhs = number(actual);
+    const auto rhs = number(expect);
+    ok(std::cmp_equal(lhs, rhs), name, expfail, comparison_diagnostic(lhs, rhs));
+  }
+
+  void is(double actual, double expect, std::string_view name,
+          bool expfail = false);
+  void is(double actual, double expect, double tolerance, std::string_view name,
+          bool expfail = false);
+  void is(std::string_view actual, std::string_view expect, std::string_view name,
+          bool expfail = false);
+
+  void is(const char* actual, const char* expect, std::string_view name,
+          bool expfail = false)
+  { is(std::string_view{actual}, std::string_view{expect}, name, expfail); }
+
   void diag(std::string_view name);
   void pass(std::string_view name);
   void fail(std::string_view name);
   void skip(std::string_view name);
-}; // UnitTest
 
-#endif
+  void print_results();
+}; // UnitTest
 
 ////////////////////////////////////////////////////////////////////////////////

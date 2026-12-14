@@ -527,19 +527,19 @@ std::string Color::colorize (const std::string& input) const
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sample color codes:
-//   red                  \033[31m
-//   bold red             \033[91m
-//   underline red        \033[4;31m
-//   bold underline red   \033[1;4;31m
+//   red                  \x1b[31m
+//   bold red             \x1b[91m
+//   underline red        \x1b[4;31m
+//   bold underline red   \x1b[1;4;31m
 //
-//   on red               \033[41m
-//   on bright red        \033[101m
+//   on red               \x1b[41m
+//   on bright red        \x1b[101m
 //
-//   256 fg               \033[38;5;Nm
-//   256 bg               \033[48;5;Nm
+//   256 fg               \x1b[38;5;Nm
+//   256 bg               \x1b[48;5;Nm
 //
-//   24 bit fg            \033[38;2;R;G;Bm
-//   24 bit gg            \033[48;2;R;G;Bm
+//   24 bit fg            \x1b[38;2;R;G;Bm
+//   24 bit gg            \x1b[48;2;R;G;Bm
 void Color::_colorize (std::string &result, const std::string& input) const
 {
   if (!nontrivial ())
@@ -550,7 +550,7 @@ void Color::_colorize (std::string &result, const std::string& input) const
 
   int count = 0;
 
-  result += "\033[";
+  result += "\x1b[";
 
   if (_value & _COLOR_BOLD)
   {
@@ -614,7 +614,7 @@ void Color::_colorize (std::string &result, const std::string& input) const
 
   result += 'm';
   result += input;
-  result += "\033[0m";
+  result += "\x1b[0m";
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -662,14 +662,14 @@ std::string Color::code () const
   if (_value & _COLOR_24BIT)
   {
     if (_value & _COLOR_UNDERLINE)
-      result += "\033[4m";
+      result += "\x1b[4m";
 
     if (_value & _COLOR_INVERSE)
-      result += "\033[7m";
+      result += "\x1b[7m";
 
     if (_value & _COLOR_HASFG)
     {
-      result += "\033[38;2;";
+      result += "\x1b[38;2;";
       result += std::to_string((_value >> 16) & 0xFF) + ';';
       result += std::to_string((_value >>  8) & 0xFF) + ';';
       result += std::to_string((_value)       & 0xFF);
@@ -678,7 +678,7 @@ std::string Color::code () const
 
     if (_value & _COLOR_HASBG)
     {
-      result += "\033[48;2;";
+      result += "\x1b[48;2;";
       result += std::to_string((_value >> 48) & 0xFF) + ';';
       result += std::to_string((_value >> 40) & 0xFF) + ';';
       result += std::to_string((_value >> 32) & 0xFF);
@@ -690,21 +690,21 @@ std::string Color::code () const
   else if (_value & _COLOR_256)
   {
     if (_value & _COLOR_UNDERLINE)
-      result += "\033[4m";
+      result += "\x1b[4m";
 
     if (_value & _COLOR_INVERSE)
-      result += "\033[7m";
+      result += "\x1b[7m";
 
     if (_value & _COLOR_HASFG)
     {
-      result += "\033[38;5;";
+      result += "\x1b[38;5;";
       result += colorstring[(_value & _COLOR_FG)];
       result += 'm';
     }
 
     if (_value & _COLOR_HASBG)
     {
-      result += "\033[48;5;";
+      result += "\x1b[48;5;";
       result += colorstring[((_value & _COLOR_BG) >> 8)];
       result += 'm';
     }
@@ -714,7 +714,7 @@ std::string Color::code () const
   else
   {
     int count = 0;
-    result += "\033[";
+    result += "\x1b[";
 
     if (_value & _COLOR_BOLD)
     {
@@ -756,7 +756,7 @@ std::string Color::code () const
 std::string Color::end () const
 {
   if (nontrivial ())
-    return "\033[0m";
+    return "\x1b[0m";
 
   return "";
 }

@@ -106,8 +106,8 @@ int main (int, char**)
 
   // std::string obfuscateText (const std::string&);
   t.is (obfuscateText ("foo"),                      "xxx",                      "obfuscateText 'foo' --> 'xxx'");
-  t.is (obfuscateText ("[33mfoo[0m"),         "[33mxxx[0m",         "obfuscateText '<red>foo</red>' --> '<red>xxx</red>'");
-  t.is (obfuscateText ("one[33mtwo[0mthree"), "xxx[33mxxx[0mxxxxx", "obfuscateText 'one<red>two</red>three' --> 'xxx<red>xxx</red>xxxxx'");
+  t.is (obfuscateText ("\x1b[33mfoo\x1b[0m"),         "\x1b[33mxxx\x1b[0m",         "obfuscateText '<red>foo</red>' --> '<red>xxx</red>'");
+  t.is (obfuscateText ("one\x1b[33mtwo\x1b[0mthree"), "xxx\x1b[33mxxx\x1b[0mxxxxx", "obfuscateText 'one<red>two</red>three' --> 'xxx<red>xxx</red>xxxxx'");
 
   t.print_results();
   return !t.success();

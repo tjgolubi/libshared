@@ -30,15 +30,15 @@
 ////////////////////////////////////////////////////////////////////////////////
 int main (int, char**)
 {
-  UnitTest t (33);
+  UnitTest t (92);
 
   std::string ascii_text            = "This is a test";
   std::string utf8_text             = "más sábado miércoles";
   std::string utf8_wide_text        = "改变各种颜色";
 
-  std::string ascii_text_color      = "This [1mis[0m a test";
-  std::string utf8_text_color       = "más [1msábado[0m miércoles";
-  std::string utf8_wide_text_color  = "改[1m变各种[0m颜色";
+  std::string ascii_text_color      = "This \x1b[1mis\x1b[0m a test";
+  std::string utf8_text_color       = "más \x1b[1msábado\x1b[0m miércoles";
+  std::string utf8_wide_text_color  = "改\x1b[1m变各种\x1b[0m颜色";
 
   // char32_t utf8_codepoint (const std::string&);
   t.is ((int) utf8_codepoint ("\\u0020"),              32, "\\u0020 --> ' '");

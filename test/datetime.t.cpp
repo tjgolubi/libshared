@@ -92,7 +92,7 @@ void testParseError (
 ////////////////////////////////////////////////////////////////////////////////
 int main (int, char**)
 {
-  UnitTest t (3458);
+  UnitTest t (6661);
 
   Datetime iso;
   std::string::size_type start = 0;
