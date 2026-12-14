@@ -84,7 +84,7 @@ int main (int, char**)
     row = t3.addRow ();
     t3.set (row, 0, "cell with color", single_cell);
     std::string colored_output = t3.render ();
-    t.ok (colored_output.find("\033[") != std::string::npos, "Colored output contains ANSI escape codes");
+    t.ok (colored_output.find("\x1b[") != std::string::npos, "Colored output contains ANSI escape codes");
     
     // Test color behavior - with color disabled
     Table t4;
@@ -94,7 +94,7 @@ int main (int, char**)
     row = t4.addRow ();
     t4.set (row, 0, "cell without color", single_cell);
     std::string uncolored_output = t4.render ();
-    t.ok (uncolored_output.find("\033[") == std::string::npos, "Uncolored output does not contain ANSI escape codes");
+    t.ok (uncolored_output.find("\x1b[") == std::string::npos, "Uncolored output does not contain ANSI escape codes");
 
     Table mixed;
     mixed.width (80);

@@ -217,14 +217,14 @@ int main (int, char**) {
   // std::string tjg::strip_ansi (const std::string&);
   t.is(tjg::strip_ansi(""),                  "",    "tjg::strip_ansi '' -> ''");
   t.is(tjg::strip_ansi("foo"),               "foo", "tjg::strip_ansi 'foo' -> 'foo'");
-  t.is(tjg::strip_ansi("f\033[1mo\033[0mo"), "foo", "tjg::strip_ansi 'f<b>o</b>o' -> 'foo'");
+  t.is(tjg::strip_ansi("f\x1b[1mo\x1b[0mo"), "foo", "tjg::strip_ansi 'f<b>o</b>o' -> 'foo'");
 
   // Native SGR generation.
-  t.is(clr::to_sgr(Style::Parse("rgb012 on bright yellow")), "\033[38;5;24;103m", "tjg::color::to_sgr combines indexed foreground and bright terminal background");
-  t.is(clr::to_sgr(Style::Parse("0x0F1E2D")), "[38;2;15;30;45m", "tjg::color::to_sgr '0x0F1E2D' --> ^[[38;2;15;30;45m");
+  t.is(clr::to_sgr(Style::Parse("rgb012 on bright yellow")), "\x1b[38;5;24;103m", "tjg::color::to_sgr combines indexed foreground and bright terminal background");
+  t.is(clr::to_sgr(Style::Parse("0x0F1E2D")), "\x1b[38;2;15;30;45m", "tjg::color::to_sgr '0x0F1E2D' --> ^[[38;2;15;30;45m");
 
   // Native terminal reset.
-  t.is(std::string{clr::sgr_reset()}, "[0m", "tjg::color::sgr_reset --> ^[[0m");
+  t.is(std::string{clr::sgr_reset()}, "\x1b[0m", "tjg::color::sgr_reset --> ^[[0m");
 
   // Specification round trips preserve independent brightness and color kinds.
   for (const auto* spec : {"bright red on cyan", "red on bright cyan",

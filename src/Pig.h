@@ -27,6 +27,8 @@
 #ifndef INCLUDED_PIG
 #define INCLUDED_PIG
 
+#include <tjg/color/styled_text.hpp>
+
 #include <memory>
 #include <string>
 #include <vector>
@@ -72,7 +74,7 @@ public:
 
   std::string substr (std::string::size_type, std::string::size_type) const;
   std::string str () const;
-  std::string dump () const;
+  tjg::color::styled_text dump () const;
 
 private:
   std::shared_ptr<std::string> _text;
