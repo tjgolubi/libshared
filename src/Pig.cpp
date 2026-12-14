@@ -29,7 +29,10 @@
 #include <cinttypes>
 #include <cstdlib>
 #include <shared.h>
-#include <sstream>
+#include <format>
+#include <tjg/backslash.hpp>
+#include <string_view>
+#include <utility>
 #include <unicode.h>
 #include <utf8.h>
 
@@ -683,22 +686,20 @@ std::string Pig::str () const
 ////////////////////////////////////////////////////////////////////////////////
 // Show the text, with the matched part in white on green, and the unmatched
 // part white on red, followed by the index equivalent.
-std::string Pig::dump () const
+tjg::color::styled_text Pig::dump () const
 {
-  std::stringstream out;
-  if (_cursor)
-    out << "[37;42m"
-        << _text->substr (0, _cursor)
-        << "[0m";
+  namespace clr = tjg::color;
+  using tc = clr::term_color;
+  using clr::styled_text;
+  constexpr auto match_color   = clr::text_style{tc::white, tc::green};
+  constexpr auto unmatch_color = clr::text_style{tc::white, tc::red  };
+  const std::string_view text = *_text;
+  auto match   = tjg::backslash_escape(text.substr(0, _cursor));
+  auto unmatch = tjg::backslash_escape(text.substr(_cursor));
 
-  out << "[37;41m"
-      << _text->substr (_cursor)
-      << "[0m "
-      << _cursor
-      << '/'
-      << _text->length ();
-
-  return str_replace (out.str (), "\n", "\\n");
+  return styled_text{std::move(match), match_color}
+       + styled_text{std::move(unmatch), unmatch_color}
+       + std::format(" {}/{}", _cursor, _text->length());
 }
 
 ////////////////////////////////////////////////////////////////////////////////
