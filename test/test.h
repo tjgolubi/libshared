@@ -26,6 +26,8 @@
 
 #pragma once
 
+#include <tjg/color/styled_text.hpp>
+
 #include <concepts>
 #include <format>
 #include <string>
@@ -34,15 +36,16 @@
 #include <functional>
 
 class UnitTest {
- private:
+  using styled_text = tjg::color::styled_text;
+private:
   int _planned = 0;
   int _counter = 0;
   int _passed  = 0;
   int _failed  = 0;
   int _skipped = 0;
 
- public:
-  using fail_fn = std::function<std::string()>;
+public:
+  using fail_fn = std::function<styled_text()>;
 
   UnitTest() = default;
   UnitTest(const UnitTest&) = default;
@@ -58,27 +61,27 @@ class UnitTest {
 private:
 
   template<typename Actual, typename Expected>
-  static fail_fn comparison_diagnostic(Actual actual, Expected expected)
-  {
+  static fail_fn comparison_diagnostic(Actual actual, Expected expected) {
     return [actual, expected] {
       return std::format("# expected: {}\n#      got: {}", expected, actual);
     };
   }
 
 public:
-  void ok(bool condition, std::string_view name, bool expfail = false,
+  void ok(bool condition, const styled_text& name, bool expfail = false,
           fail_fn on_fail = {});
 
   template<typename Callback>
     requires std::constructible_from<fail_fn, Callback>
-  void ok(bool condition, std::string_view name, Callback&& on_fail)
+  void ok(bool condition, const styled_text& name, Callback&& on_fail)
   { ok(condition, name, false, std::forward<Callback>(on_fail)); }
 
-  void notok(bool condition, std::string_view name, bool expfail = false)
+  void notok(bool condition, const styled_text& name, bool expfail = false)
   { ok(!condition, name, expfail); }
 
   template<std::integral Actual, std::integral Expected>
-  void is(Actual actual, Expected expect, std::string_view name, bool expfail = false)
+  void is(Actual actual, Expected expect, const styled_text& name,
+          bool expfail = false)
   {
     // Promote character types to numbers for comparisons and diagnostics.
     auto number = []<typename T>(T value) {
@@ -88,23 +91,25 @@ public:
     const auto lhs = number(actual);
     const auto rhs = number(expect);
     ok(std::cmp_equal(lhs, rhs), name, expfail, comparison_diagnostic(lhs, rhs));
-  }
+  } // is
 
-  void is(double actual, double expect, std::string_view name,
-          bool expfail = false);
-  void is(double actual, double expect, double tolerance, std::string_view name,
-          bool expfail = false);
-  void is(std::string_view actual, std::string_view expect, std::string_view name,
+  void is(double actual, double expect, const styled_text& name,
           bool expfail = false);
 
-  void is(const char* actual, const char* expect, std::string_view name,
+  void is(double actual, double expect, double tolerance,
+          const styled_text& name, bool expfail = false);
+
+  void is(std::string_view actual, std::string_view expect,
+          const styled_text& name, bool expfail = false);
+
+  void is(const char* actual, const char* expect, const styled_text& name,
           bool expfail = false)
   { is(std::string_view{actual}, std::string_view{expect}, name, expfail); }
 
-  void diag(std::string_view name);
-  void pass(std::string_view name);
-  void fail(std::string_view name);
-  void skip(std::string_view name);
+  void diag(const styled_text& name);
+  void pass(const styled_text& name);
+  void fail(const styled_text& name);
+  void skip(const styled_text& name);
 
   void print_results();
 }; // UnitTest

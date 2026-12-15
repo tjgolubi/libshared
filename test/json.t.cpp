@@ -25,6 +25,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <JSON.h>
+#include <memory>
 #include <cstdlib>
 #include <iostream>
 #include <test.h>
@@ -86,6 +87,23 @@ const char *positive_tests[] =
 
 #define NUM_POSITIVE_TESTS (sizeof (positive_tests) / sizeof (positive_tests[0]))
 
+constexpr const char* positive_test_names[] =
+{
+  "Parse an empty object",
+  "Parse an empty object with surrounding and internal whitespace",
+  "Parse an empty array",
+  "Parse an object with one integer member",
+  "Parse an object with line breaks between tokens",
+  "Parse an object with extra spaces around its member and colon",
+  "Parse an object with an integer, a numeric array, and a nested object",
+  "Parse an object with a string, a string array, and a nested object containing false",
+  "Parse a multiline Taskwarrior add request",
+  "Parse a Taskwarrior sync request with nested task data"
+};
+
+static_assert (sizeof (positive_test_names) / sizeof (positive_test_names[0])
+               == NUM_POSITIVE_TESTS);
+
 const char *negative_tests[] =
 {
   "",
@@ -115,7 +133,7 @@ int main (int, char**)
     try
     {
       json::value* root = json::parse (positive_tests[i]);
-      t.ok (root, std::string ("positive: ") + positive_tests[i]);
+      t.ok (root, positive_test_names[i]);
       if (root)
       {
         t.diag (root->dump ());
@@ -133,8 +151,8 @@ int main (int, char**)
     // JSON
     try
     {
-      json::value* root = json::parse (negative_tests[i]);
-      t.is ((const char*) root, (const char*) nullptr, std::string ("negative: ") + negative_tests[i]);
+      const std::unique_ptr<json::value> root {json::parse (negative_tests[i])};
+      t.ok (root == nullptr, std::string ("negative: ") + negative_tests[i]);
     }
 
     catch (const std::string& e) { t.pass (e); }
