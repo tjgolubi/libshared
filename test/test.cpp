@@ -116,8 +116,9 @@ void UnitTest::ok(bool condition, const styled_text& name, bool expfail,
   if (condition == expfail) ++_failed;
 
   const auto directive = expfail ? (condition ? " # FIXED" : " # TODO") : "";
+  const auto name_style = passed ? pass_style : fail_style;
   sgr_println("{} {} - {}{}", passed ? "ok" : "not ok", _counter,
-               clr::underlay(passed ? pass_style : fail_style, name), directive);
+               clr::styled(name, name_style), directive);
 
   if (!passed && on_fail)
     print_diagnostic(on_fail());
@@ -157,7 +158,7 @@ void UnitTest::fail(const styled_text& text)
 void UnitTest::skip(const styled_text& text) {
   ++_counter;
   ++_skipped;
-  sgr_println("ok {} - {} # SKIP", _counter, clr::underlay(skip_style, text));
+  sgr_println("ok {} - {} # SKIP", _counter, clr::styled(text, skip_style));
 }
 
 ///////////////////////////////////////////////////////////////////////////////
