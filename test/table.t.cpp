@@ -73,9 +73,9 @@ int main (int, char**)
                              "and not flaky tests.");
     t1.set (row, 2, "bottom right");
 
-    tjg::color::print ("{}", t1.render ());
+    t.diag("#\n" + t1.render ());
     t.ok (t1.lines () > 4, "Table::lines > 4");
-    
+
     // Test color behavior - with color enabled (default)
     Table t3;
     t3.width (80);
@@ -84,7 +84,7 @@ int main (int, char**)
     t3.set (row, 0, "cell with color", single_cell);
     std::string colored_output = t3.render ();
     t.ok (colored_output.find("\x1b[") != std::string::npos, "Colored output contains ANSI escape codes");
-    
+
     // Test color behavior - with color disabled
     Table t4;
     t4.width (80);
@@ -145,7 +145,7 @@ int main (int, char**)
       }
     }
 
-    tjg::color::print ("{}", t2.render ());
+    t.diag("#\n" + t2.render ());
   }
 
   catch (const std::string& e)

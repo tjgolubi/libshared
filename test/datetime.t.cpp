@@ -27,7 +27,7 @@
 #include <Datetime.h>
 #include <ctime>
 #include <cstdio>
-#include <tjg/color.hpp>
+#include <format>
 #include <test.h>
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -110,7 +110,7 @@ int main (int, char**)
   local_now->tm_sec   = 0;
   local_now->tm_isdst = -1;
   time_t local = mktime (local_now);
-  tjg::color::println ("# local midnight today {}", local);
+  t.diag (std::format ("local midnight today {}", local));
 
   int year = 2013;
   int mo = 12;
@@ -121,22 +121,22 @@ int main (int, char**)
   local_now->tm_mday  = 6;
   local_now->tm_isdst = 0;
   time_t local6 = mktime (local_now);
-  tjg::color::println ("# local midnight 2013-12-06 {}", local6);
+  t.diag (std::format ("local midnight 2013-12-06 {}", local6));
 
   local_now->tm_year  = f_yr - 1900;
   time_t f_local6 = mktime (local_now);
-  tjg::color::println ("# future midnight 9850-12-06 {}", f_local6);
+  t.diag (std::format ("future midnight 9850-12-06 {}", f_local6));
 
   local_now->tm_year  = year - 1900;
   local_now->tm_mon   = mo - 1;
   local_now->tm_mday  = 1;
   local_now->tm_isdst = 0;
   time_t local1 = mktime (local_now);
-  tjg::color::println ("# local midnight 2013-12-01 {}", local1);
+  t.diag (std::format ("local midnight 2013-12-01 {}", local1));
 
   local_now->tm_year  = f_yr - 1900;
   time_t f_local1 = mktime (local_now);
-  tjg::color::println ("# future midnight 9850-12-01 {}", f_local1);
+  t.diag (std::format ("future midnight 9850-12-01 {}", f_local1));
 
   struct tm* utc_now = gmtime (&now);
   int utc_s = (utc_now->tm_hour * 3600) +
@@ -147,29 +147,29 @@ int main (int, char**)
   utc_now->tm_sec   = 0;
   utc_now->tm_isdst = -1;
   time_t utc = timegm (utc_now);
-  tjg::color::println ("# utc midnight today {}", utc);
+  t.diag (std::format ("utc midnight today {}", utc));
 
   utc_now->tm_year  = year - 1900;
   utc_now->tm_mon   = mo - 1;
   utc_now->tm_mday  = 6;
   utc_now->tm_isdst = 0;
   time_t utc6 = timegm (utc_now);
-  tjg::color::println ("# utc midnight 2013-12-06 {}", utc6);
+  t.diag (std::format ("utc midnight 2013-12-06 {}", utc6));
 
   utc_now->tm_year  = f_yr - 1900;
   time_t f_utc6 = timegm (utc_now);
-  tjg::color::println ("# future midnight 9850-12-06 {}", f_utc6);
+  t.diag (std::format ("future midnight 9850-12-06 {}", f_utc6));
 
   utc_now->tm_year  = year - 1900;
   utc_now->tm_mon   = mo - 1;
   utc_now->tm_mday  = 1;
   utc_now->tm_isdst = 0;
   time_t utc1 = timegm (utc_now);
-  tjg::color::println ("# utc midnight 2013-12-01 {}", utc1);
+  t.diag (std::format ("utc midnight 2013-12-01 {}", utc1));
 
   utc_now->tm_year  = f_yr - 1900;
   time_t f_utc1 = timegm (utc_now);
-  tjg::color::println ("# future midnight 9850-12-01 {}", f_utc1);
+  t.diag (std::format ("future midnight 9850-12-01 {}", f_utc1));
 
   int hms = (12 * 3600) + (34 * 60) + 56; // The time 12:34:56 in seconds.
   int hm  = (12 * 3600) + (34 * 60);      // The time 12:34:00 in seconds.
@@ -177,8 +177,8 @@ int main (int, char**)
 
   int ld = local_s > hms ? 86400 : 0;     // Local extra day if now > hms.
   int ud = utc_s   > hms ? 86400 : 0;     // UTC extra day if now > hms.
-  tjg::color::println ("# ld {}", ld);
-  tjg::color::println ("# ud {}", ud);
+  t.diag (std::format ("ld {}", ld));
+  t.diag (std::format ("ud {}", ud));
 
   int wks;
 
@@ -688,7 +688,7 @@ int main (int, char**)
 
     // Test for Y2038 problem
     Datetime f_epoch (2039, 1, 1);
-    tjg::color::println ("# 2039-1-1 is {}", (long long)f_epoch.toEpoch ());
+    t.diag (std::format ("2039-1-1 is {}", (long long)f_epoch.toEpoch ()));
     t.ok ((long long)f_epoch.toEpoch () > 2147483647, "9/01/2039 > 2,147,483,647");
 
     Datetime f_iso (2147483650);
@@ -940,7 +940,7 @@ int main (int, char**)
       Datetime::timeRelative = true;
 
       Datetime first ("1st");
-      tjg::color::println ("actual (first - relative:true): {} now: {}", first.toISO (), now.toISO ());
+      t.diag (std::format ("actual (first - relative:true): {} now: {}", first.toISO (), now.toISO ()));
       if (now.day () >= 1)
         t.notok (first.sameMonth (now), "1st not in same month as now");
       else
@@ -948,7 +948,7 @@ int main (int, char**)
       t.is (first.day(), 1, "1st day is 1");
 
       Datetime second ("2nd");
-      tjg::color::println ("actual (second - relative:true): {} now: {}", second.toISO (), now.toISO ());
+      t.diag (std::format ("actual (second - relative:true): {} now: {}", second.toISO (), now.toISO ()));
       if (now.day () >= 2)
         t.notok (second.sameMonth (now), "2nd not in same month as now");
       else
@@ -956,7 +956,7 @@ int main (int, char**)
       t.is (second.day(), 2, "2nd day is 2");
 
       Datetime third ("3rd");
-      tjg::color::println ("actual (third - relative:true): {} now: {}", third.toISO (), now.toISO ());
+      t.diag (std::format ("actual (third - relative:true): {} now: {}", third.toISO (), now.toISO ()));
       if (now.day () >= 3)
         t.notok (third.sameMonth (now), "3rd not in same month as now");
       else
@@ -964,7 +964,7 @@ int main (int, char**)
       t.is (third.day(), 3, "3rd day is 3");
 
       Datetime fourth ("4th");
-      tjg::color::println ("actual (fourth - relative:true): {} now: {}", fourth.toISO (), now.toISO ());
+      t.diag (std::format ("actual (fourth - relative:true): {} now: {}", fourth.toISO (), now.toISO ()));
       if (now.day () >= 4)
         t.notok (fourth.sameMonth (now), "4th not in same month as now");
       else
@@ -976,7 +976,7 @@ int main (int, char**)
       Datetime::timeRelative = false;
 
       Datetime first ("1st");
-      tjg::color::println ("actual (first - relative:false): {} now: {}", first.toISO (), now.toISO ());
+      t.diag (std::format ("actual (first - relative:false): {} now: {}", first.toISO (), now.toISO ()));
       if (now.day () >= 1)
         t.ok (first.month() == now.month(), "1st in same month as now");
       else
@@ -984,7 +984,7 @@ int main (int, char**)
       t.is (first.day (), 1, "1st day is 1");
 
       Datetime second ("2nd");
-      tjg::color::println ("actual (second - relative:false): {} now: {}", second.toISO (), now.toISO ());
+      t.diag (std::format ("actual (second - relative:false): {} now: {}", second.toISO (), now.toISO ()));
       if (now.day () >= 2)
         t.ok (second.month() == now.month(), "2nd in same month as now");
       else
@@ -992,7 +992,7 @@ int main (int, char**)
       t.is (second.day(), 2, "2nd day is 2");
 
       Datetime third ("3rd");
-      tjg::color::println ("actual (third - relative:false): {} now: {}", third.toISO (), now.toISO ());
+      t.diag (std::format ("actual (third - relative:false): {} now: {}", third.toISO (), now.toISO ()));
       if (now.day () >= 3)
         t.ok (third.month() == now.month(), "3rd in same month as now");
       else
@@ -1000,7 +1000,7 @@ int main (int, char**)
       t.is (third.day(), 3, "3rd day is 3");
 
       Datetime fourth ("4th");
-      tjg::color::println ("actual (fourth - relative:false): {} now: {}", fourth.toISO (), now.toISO ());
+      t.diag (std::format ("actual (fourth - relative:false): {} now: {}", fourth.toISO (), now.toISO ()));
       if (now.day () >= 4)
         t.ok (fourth.month() == now.month(), "4th in same month as now");
       else

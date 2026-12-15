@@ -27,8 +27,8 @@
 #include <test.h>
 #include <string>
 #include <format>
+#include <utility>
 #include <tjg/color.hpp>
-#include <tjg/strutil.hpp>
 #include <cmath>
 #include <algorithm>
 
@@ -40,21 +40,53 @@ constexpr auto pass_style = clr::fg(clr::term_color::green);
 constexpr auto fail_style = clr::fg(clr::term_color::red);
 constexpr auto skip_style = clr::fg(clr::term_color::yellow);
 
-} // namespace
+template<typename... Args>
+void sgr_println(std::format_string<Args...> format, Args&&... args) {
+  clr::sgr_writer<char> writer;
+  clr::scoped_style_writer<char> scope{writer};
+  clr::println(format, std::forward<Args>(args)...);
+} // sgr_println
+
+void print_diagnostic(const clr::styled_text& text) {
+  const auto visible = text.text_view();
+  if (visible.empty())
+    return;
+
+  auto lines = clr::split(text, '\n');
+  if (visible.ends_with('\n'))
+    lines.pop_back();
+
+  constexpr auto width = 78;
+  const auto has_prefix = [](const clr::styled_text& line) {
+    return line.text_view().starts_with('#');
+  };
+  const bool allow_wrap = std::ranges::none_of(lines, has_prefix);
+
+  for (const auto& line : lines) {
+    if (allow_wrap && clr::display_width(clr::rtrim(line)) > width) {
+      for (const auto& wrapped : clr::word_wrap(line, width))
+        sgr_println("# {}", wrapped);
+    } else {
+      sgr_println("{}{}", has_prefix(line) ? "" : "# ", line);
+    }
+  }
+} // print_diagnostic
+
+} // local
 
 ///////////////////////////////////////////////////////////////////////////////
 UnitTest::UnitTest(int planned) : _planned{planned}
-{ tjg::color::println("1..{}", _planned); }
+{ std::println("1..{}", _planned); }
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::print_results() {
   if (_counter < _planned) {
-    tjg::color::println("# Only {} tests, out of a planned {} were run.",
+    std::println("# Only {} tests, out of a planned {} were run.",
                  _counter, _planned);
     _skipped += _planned - _counter;
   }
   else if (_counter > _planned) {
-    tjg::color::println("# {} tests were run, but only {} were planned.",
+    std::println("# {} tests were run, but only {} were planned.",
                  _counter, _planned);
   }
 
@@ -64,42 +96,41 @@ void UnitTest::print_results() {
                   / std::max(_planned, _passed + _failed + _skipped);
   }
 
-  tjg::color::println("# {} passed, {} failed, {} skipped. {:.3}% passed.",
+  std::println("# {} passed, {} failed, {} skipped. {:.3}% passed.",
                _passed, _failed, _skipped, percentPassed);
 } // print_results
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::planMore(int extra) {
   _planned += extra;
-  tjg::color::println("1..{}", _planned);
+  std::println("1..{}", _planned);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::ok(bool condition, std::string_view name, bool expfail,
+void UnitTest::ok(bool condition, const styled_text& name, bool expfail,
                   fail_fn on_fail)
 {
   ++_counter;
-  if (condition && !expfail) ++_passed;
+  const bool passed = condition && !expfail;
+  if (passed) ++_passed;
   if (condition == expfail) ++_failed;
 
-  clr::println("{} {} - {}{}", condition ? "ok" : "not ok", _counter,
-               clr::styled(name, condition && !expfail ? pass_style : fail_style),
-               expfail ? " # TODO" : "");
+  const auto directive = expfail ? (condition ? " # FIXED" : " # TODO") : "";
+  sgr_println("{} {} - {}{}", passed ? "ok" : "not ok", _counter,
+               clr::underlay(passed ? pass_style : fail_style, name), directive);
 
-  if ((!condition || expfail) && on_fail) {
-    const auto dump = on_fail();
-    clr::println("{}", clr::styled(dump, fail_style));
-  }
-}
+  if (!passed && on_fail)
+    print_diagnostic(on_fail());
+} // ok
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::is(double actual, double expect, std::string_view name,
+void UnitTest::is(double actual, double expect, const styled_text& name,
                   bool expfail)
 { ok(actual == expect, name, expfail, comparison_diagnostic(actual, expect)); }
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::is(double actual, double expect, double tolerance,
-                  std::string_view name, bool expfail)
+                  const styled_text& name, bool expfail)
 {
   ok(std::fabs(actual - expect) <= tolerance, name, expfail,
      comparison_diagnostic(actual, expect));
@@ -107,31 +138,26 @@ void UnitTest::is(double actual, double expect, double tolerance,
 
 ///////////////////////////////////////////////////////////////////////////////
 void UnitTest::is(std::string_view actual, std::string_view expect,
-                  std::string_view name, bool expfail)
+                  const styled_text& name, bool expfail)
 { ok(actual == expect, name, expfail, comparison_diagnostic(actual, expect)); }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::diag(std::string_view text) {
-  const auto trimmed = tjg::trim(text);
-  if (!trimmed.empty())
-    clr::println("# {}", trimmed);
-}
+void UnitTest::diag(const styled_text& text)
+{ print_diagnostic(text); }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::pass(std::string_view text) {
-  ok(true, text);
-}
+void UnitTest::pass(const styled_text& text)
+{ ok(true, text); }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::fail(std::string_view text) {
-  ok(false, text);
-}
+void UnitTest::fail(const styled_text& text)
+{ ok(false, text); }
 
 ///////////////////////////////////////////////////////////////////////////////
-void UnitTest::skip(std::string_view text) {
+void UnitTest::skip(const styled_text& text) {
   ++_counter;
   ++_skipped;
-  clr::println("ok {} - {} # SKIP", _counter, clr::styled(text, skip_style));
+  sgr_println("ok {} - {} # SKIP", _counter, clr::underlay(skip_style, text));
 }
 
 ///////////////////////////////////////////////////////////////////////////////
